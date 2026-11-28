@@ -545,9 +545,10 @@ public partial class MainWindow : Window
             SetTrayIcon(IconGenerator.CreateNotchIcon(16));
         }
 
-        ApplySettings();
+        ApplySettings(oldSettings: null, animatePulse: false, deferLiquidGlass: true);
         ConfigureOverlayWindow();
         PositionAtTop();
+        ApplyLiquidGlassSkin();
         StartZOrderWatchdog();
         UpdateFullscreenAutoHideState(OverlayWindowController.GetForegroundWindowHandle(), force: true);
 
@@ -1713,9 +1714,9 @@ public partial class MainWindow : Window
     }
 
 #pragma warning disable S3776 // Synchronizes multiple WPF visual tree elements with application configuration
-    private void ApplySettings(bool animatePulse = false) => ApplySettings(null, animatePulse);
+    private void ApplySettings(bool animatePulse = false) => ApplySettings(null, animatePulse, deferLiquidGlass: false);
 
-    private void ApplySettings(NotchSettings? oldSettings, bool animatePulse = false)
+    private void ApplySettings(NotchSettings? oldSettings, bool animatePulse = false, bool deferLiquidGlass = false)
     {
         InteractionSounds.Configure(_settings.EnableInteractionSounds, _settings.InteractionSoundVolume);
         if (oldSettings == null || oldSettings.EnablePrivacyIndicators != _settings.EnablePrivacyIndicators)
@@ -2045,7 +2046,7 @@ public partial class MainWindow : Window
             UpdateMediaBackground(_currentMediaInfo, forceRefresh: true);
         }
 
-        if (oldSettings == null || IsLiquidGlassConfigChanged(oldSettings, _settings))
+        if (!deferLiquidGlass && (oldSettings == null || IsLiquidGlassConfigChanged(oldSettings, _settings)))
         {
             ApplyLiquidGlassSkin();
         }

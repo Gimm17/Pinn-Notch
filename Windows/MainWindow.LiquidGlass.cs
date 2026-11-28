@@ -34,233 +34,260 @@ public partial class MainWindow
         if (_cleanedUp) return;
         if (GlassBackdropHost == null) return;
 
-        if (IsLiquidGlassEnabled)
+        try
         {
-            // Keep material transparent until first complete frame presents, avoiding
-            // transient black notch feedback while DWM applies exclusion.
-            bool needsInitialFrame = _liquidGlass?.HasPresentedFrame != true;
-            _glassInitialFramePending = needsInitialFrame;
-            NotchBackground.Opacity = 0;
-            ExpandedContent.Background = System.Windows.Media.Brushes.Transparent;
-
-            // Opaque dark base behind the live glass image. The refraction image is
-            GlassBackdropHost.Background = _glassBaseFill;
-
-            bool sysTrans = IsSystemTransparencyEnabled();
-            if (!sysTrans)
+            if (IsLiquidGlassEnabled)
             {
-                GlassMaterialClipHost.Visibility = Visibility.Collapsed;
-                _glassInitialFramePending = false;
-                StopLiquidGlass();
+                // Keep material transparent until first complete frame presents, avoiding
+                // transient black notch feedback while DWM applies exclusion.
+                bool needsInitialFrame = _liquidGlass?.HasPresentedFrame != true;
+                _glassInitialFramePending = needsInitialFrame;
+                NotchBackground.Opacity = 0;
+                ExpandedContent.Background = System.Windows.Media.Brushes.Transparent;
 
-                ApplyGlassContentShadow(false);
-                ApplyGlassToTimerBar(false);
-                ApplyGlassToTimerFinishedView(false);
-                ApplyGlassPanelMaterial(false);
+                // Opaque dark base behind the live glass image. The refraction image is
+                GlassBackdropHost.Background = _glassBaseFill;
 
-                GlassBackdropHost.Visibility = Visibility.Collapsed;
-                GlassBackdropHost.Background = null;
-                GlassTintOverlay.Visibility = Visibility.Collapsed;
-                if (GlassGrainOverlay != null)
+                bool sysTrans = IsSystemTransparencyEnabled();
+                if (!sysTrans)
                 {
-                    GlassGrainOverlay.Visibility = Visibility.Collapsed;
-                    GlassGrainOverlay.Opacity = 0;
+                    RestoreDefaultNotchSkinVisuals();
+                    return;
                 }
-                SetOpticalRimVisibility(Visibility.Collapsed);
+
+                if (needsInitialFrame)
+                    GlassBackdropHost.Opacity = 0;
+                GlassMaterialClipHost.Visibility = Visibility.Visible;
+                GlassBackdropHost.Visibility = Visibility.Visible;
+                GlassTintOverlay.Visibility = Visibility.Visible;
+                SetOpticalRimVisibility(Visibility.Visible);
                 if (GlassDarkOverlay != null)
                 {
                     GlassDarkOverlay.Visibility = Visibility.Collapsed;
                     GlassDarkOverlay.Opacity = 0;
                 }
+                if (GlassGrainOverlay != null) GlassGrainOverlay.Background = GlassGrainBrush.Instance;
 
-                NotchBackground.Opacity = 1;
-                ExpandedContent.Background = (System.Windows.Media.Brush)FindResource("NotchGradient");
-                RestoreNotchShadowDefaults();
+                CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
+                CompositionTarget.Rendering += OnLiquidGlassFrameUpdate;
+
+                int targetFps = _settings.LiquidGlass?.TargetFps ?? 0;
+                if (targetFps <= 0) targetFps = VNotch.Services.AnimationConfig.TargetFps;
+
+                _liquidGlass ??= new LiquidGlassController(
+                    GlassBackdropImage,
+                    () => _hwnd,
+                    GetGlassCaptureRegion,
+                    // Motion uses the configured cadence; a static collapsed backdrop can idle.
+                    activeFps: Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps),
+                    logTag: "ISLAND",
+                    maxRegionWidth: (int)Math.Ceiling(1600 * GetGlassDpiScale()),
+                    maxRegionHeight: (int)Math.Ceiling(600 * GetGlassDpiScale()));
+
+                // Magnifier capture excludes the notch internally while the user-facing
+                _liquidGlass.HideFromScreenCapture = false;
+                _liquidGlass.CropGpuPresentationToCapture = true;
+
+                // Match the controller to the notch's current motion state so it starts
+                UpdateGlassMotionState();
+
+                bool hadFailedBefore = _gpuRefractionFailed;
+                ConfigureGpuRefraction();
+
+                // If ConfigureGpuRefraction just failed synchronously, OnGpuRefractionFailure
+                // already called ApplyLiquidGlassConfig() and ScheduleGlassGpuRetry().
+                if (!_gpuRefractionFailed || hadFailedBefore)
+                {
+                    ApplyLiquidGlassConfig();
+                    if (_gpuRefractionFailed) ScheduleGlassGpuRetry();
+                }
+                _liquidGlass.Start();
+                ApplyGlassContentShadow(true);
+                ApplyGlassToTimerBar(true);
+                ApplyGlassToTimerFinishedView(true);
+                ApplyGlassPanelMaterial(true);
+                UpdateMediaBackground(_currentMediaInfo, forceRefresh: true);
+                HideLyricsBlurBackground();
                 UpdateEarVisibility();
-                return;
             }
-
-            if (needsInitialFrame)
-                GlassBackdropHost.Opacity = 0;
-            GlassMaterialClipHost.Visibility = Visibility.Visible;
-            GlassBackdropHost.Visibility = Visibility.Visible;
-            GlassTintOverlay.Visibility = Visibility.Visible;
-            SetOpticalRimVisibility(Visibility.Visible);
-            if (GlassDarkOverlay != null)
+            else
             {
-                GlassDarkOverlay.Visibility = Visibility.Collapsed;
-                GlassDarkOverlay.Opacity = 0;
+                RestoreDefaultNotchSkinVisuals();
             }
-            if (GlassGrainOverlay != null) GlassGrainOverlay.Background = GlassGrainBrush.Instance;
-
-            CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
-            CompositionTarget.Rendering += OnLiquidGlassFrameUpdate;
-
-            int targetFps = _settings.LiquidGlass?.TargetFps ?? 0;
-            if (targetFps <= 0) targetFps = VNotch.Services.AnimationConfig.TargetFps;
-
-            _liquidGlass ??= new LiquidGlassController(
-                GlassBackdropImage,
-                () => _hwnd,
-                GetGlassCaptureRegion,
-                // Motion uses the configured cadence; a static collapsed backdrop can idle.
-                activeFps: Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps),
-                logTag: "ISLAND",
-                maxRegionWidth: (int)Math.Ceiling(1600 * GetGlassDpiScale()),
-                maxRegionHeight: (int)Math.Ceiling(600 * GetGlassDpiScale()));
-
-            // Magnifier capture excludes the notch internally while the user-facing
-            _liquidGlass.HideFromScreenCapture = false;
-            _liquidGlass.CropGpuPresentationToCapture = true;
-
-            // Match the controller to the notch's current motion state so it starts
-            UpdateGlassMotionState();
-
-            bool hadFailedBefore = _gpuRefractionFailed;
-            ConfigureGpuRefraction();
-
-            // If ConfigureGpuRefraction just failed synchronously, OnGpuRefractionFailure
-            // already called ApplyLiquidGlassConfig() and ScheduleGlassGpuRetry().
-            if (!_gpuRefractionFailed || hadFailedBefore)
-            {
-                ApplyLiquidGlassConfig();
-                if (_gpuRefractionFailed) ScheduleGlassGpuRetry();
-            }
-            _liquidGlass.Start();
-            ApplyGlassContentShadow(true);
-            ApplyGlassToTimerBar(true);
-            ApplyGlassToTimerFinishedView(true);
-            ApplyGlassPanelMaterial(true);
-            UpdateMediaBackground(_currentMediaInfo, forceRefresh: true);
-            HideLyricsBlurBackground();
-            UpdateEarVisibility();
         }
-        else
+        catch (Exception ex)
         {
-            GlassMaterialClipHost.Visibility = Visibility.Collapsed;
-            _glassInitialFramePending = false;
-            StopLiquidGlass();
+            DisableLiquidGlassAfterFatalError("ApplyLiquidGlassSkin", ex);
+        }
+    }
 
-            ApplyGlassContentShadow(false);
-            ApplyGlassToTimerBar(false);
-            ApplyGlassToTimerFinishedView(false);
-            ApplyGlassPanelMaterial(false);
+    private void RestoreDefaultNotchSkinVisuals()
+    {
+        GlassMaterialClipHost.Visibility = Visibility.Collapsed;
+        _glassInitialFramePending = false;
+        StopLiquidGlass();
 
-            GlassBackdropHost.Visibility = Visibility.Collapsed;
-            GlassBackdropHost.Background = null;
-            GlassTintOverlay.Visibility = Visibility.Collapsed;
-            if (GlassGrainOverlay != null)
+        ApplyGlassContentShadow(false);
+        ApplyGlassToTimerBar(false);
+        ApplyGlassToTimerFinishedView(false);
+        ApplyGlassPanelMaterial(false);
+
+        GlassBackdropHost.Visibility = Visibility.Collapsed;
+        GlassBackdropHost.Background = null;
+        GlassTintOverlay.Visibility = Visibility.Collapsed;
+        if (GlassGrainOverlay != null)
+        {
+            GlassGrainOverlay.Visibility = Visibility.Collapsed;
+            GlassGrainOverlay.Opacity = 0;
+        }
+        SetOpticalRimVisibility(Visibility.Collapsed);
+        if (GlassDarkOverlay != null)
+        {
+            GlassDarkOverlay.Visibility = Visibility.Collapsed;
+            GlassDarkOverlay.Opacity = 0;
+        }
+
+        NotchBackground.Opacity = 1;
+        ExpandedContent.Background = (System.Windows.Media.Brush)FindResource("NotchGradient");
+        RestoreNotchShadowDefaults();
+        UpdateEarVisibility();
+    }
+
+    internal void HandleLiquidGlassRenderFailure(Exception ex) =>
+        DisableLiquidGlassAfterFatalError("DispatcherRenderFailure", ex);
+
+    private void DisableLiquidGlassAfterFatalError(string stage, Exception ex)
+    {
+        try
+        {
+            RuntimeLog.Error("LIQUIDGLASS", ex, $"Liquid Glass failed at {stage}; reverting to Default skin.");
+            CrashReporter.LogCrash($"MainWindow.LiquidGlass ({stage})", ex,
+                "Liquid Glass encountered an error and automatically fell back to Default skin.", isTerminating: false);
+        }
+        catch
+        {
+            // Logging failure must never prevent fallback.
+        }
+
+        _settings.NotchStyle = "default";
+        _gpuRefractionFailed = true;
+        try
+        {
+            if (!_cleanedUp && GlassBackdropHost != null)
+                RestoreDefaultNotchSkinVisuals();
+        }
+        catch
+        {
+            try
             {
-                GlassGrainOverlay.Visibility = Visibility.Collapsed;
-                GlassGrainOverlay.Opacity = 0;
+                CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
+                _liquidGlass?.Stop();
+                DetachGpuRefraction();
             }
-            SetOpticalRimVisibility(Visibility.Collapsed);
-            if (GlassDarkOverlay != null)
-            {
-                GlassDarkOverlay.Visibility = Visibility.Collapsed;
-                GlassDarkOverlay.Opacity = 0;
-            }
-
-            NotchBackground.Opacity = 1;
-            ExpandedContent.Background = (System.Windows.Media.Brush)FindResource("NotchGradient");
-            RestoreNotchShadowDefaults();
-            UpdateEarVisibility();
+            catch { }
         }
     }
 
     private void ApplyLiquidGlassConfig()
     {
         if (GlassBackdropHost == null) return;
-        if (_liquidGlass?.HasPresentedFrame != true) _lastGpuGeometry = null;
-        _lastAppliedGpuOptics = null;
-        _lastDynamicTopCornerR = -1;
-        _lastDynamicBottomCornerR = -1;
-
-        var cfg = _settings.LiquidGlass ?? new Models.LiquidGlassConfig();
-        _glassMaterialPresenter.PowerFactor = cfg.PowerFactor;
-        UpdateNotchClip();
-
-        double dipRadius = Math.Clamp(cfg.BlurAmount, 0, 1) * 28.0;
-        double dpiScale = GetGlassDpiScale();
-        int gaussianSigma = (int)Math.Round(dipRadius * dpiScale);
-        if (_liquidGlass != null)
+        try
         {
-            _liquidGlass.SetBlur(gaussianSigma);
+            if (_liquidGlass?.HasPresentedFrame != true) _lastGpuGeometry = null;
+            _lastAppliedGpuOptics = null;
+            _lastDynamicTopCornerR = -1;
+            _lastDynamicBottomCornerR = -1;
 
-            int targetFps = cfg.TargetFps;
-            if (targetFps <= 0) targetFps = VNotch.Services.AnimationConfig.TargetFps;
+            var cfg = _settings.LiquidGlass ?? new Models.LiquidGlassConfig();
+            _glassMaterialPresenter.PowerFactor = cfg.PowerFactor;
+            UpdateNotchClip();
 
-            _liquidGlass.UpdateFps(Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps));
-            if (UseGpuRefraction)
+            double dipRadius = Math.Clamp(cfg.BlurAmount, 0, 1) * 28.0;
+            double dpiScale = GetGlassDpiScale();
+            int gaussianSigma = (int)Math.Round(dipRadius * dpiScale);
+            if (_liquidGlass != null)
             {
-                GlassBackdropImage.HorizontalAlignment = HorizontalAlignment.Left;
-                GlassBackdropImage.VerticalAlignment = VerticalAlignment.Top;
-                UpdateShaderGeometryPerFrame();
+                _liquidGlass.SetBlur(gaussianSigma);
+
+                int targetFps = cfg.TargetFps;
+                if (targetFps <= 0) targetFps = VNotch.Services.AnimationConfig.TargetFps;
+
+                _liquidGlass.UpdateFps(Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps));
+                if (UseGpuRefraction)
+                {
+                    GlassBackdropImage.HorizontalAlignment = HorizontalAlignment.Left;
+                    GlassBackdropImage.VerticalAlignment = VerticalAlignment.Top;
+                    UpdateShaderGeometryPerFrame();
+                }
             }
-        }
 
-        // GPU mode blurs on the host element instead of the CPU box blur.
-        ApplyGpuBlur(cfg.BlurAmount);
+            // GPU mode blurs on the host element instead of the CPU box blur.
+            ApplyGpuBlur(cfg.BlurAmount);
 
-        _glassConfiguredOpacity = Math.Clamp(cfg.Opacity, 0, 1);
-        if (!_glassInitialFramePending)
-            GlassBackdropHost.Opacity = _glassConfiguredOpacity;
+            _glassConfiguredOpacity = Math.Clamp(cfg.Opacity, 0, 1);
+            if (!_glassInitialFramePending)
+                GlassBackdropHost.Opacity = _glassConfiguredOpacity;
 
-        if (GlassGrainOverlay != null)
-        {
-            double grainOpacity = Math.Clamp(cfg.Noise * 1.5, 0.0, 1.0);
-            GlassGrainOverlay.Opacity = grainOpacity;
-            GlassGrainOverlay.Visibility = grainOpacity > 0.005 ? Visibility.Visible : Visibility.Collapsed;
-            GlassGrainOverlay.Background = GlassGrainBrush.Instance;
-        }
-
-        ApplyOpticalRimLevels(cfg.EdgeHighlight, cfg.Specular, cfg.Fresnel, cfg.ChromaticAberration);
-
-        if (_glassRefractionEffect != null)
-        {
-            _glassRefractionEffect.HighlightStrength = cfg.TouchLight;
-        }
-
-        _glassMaterialPresenter.SyncCornerRadius(NotchBorder.CornerRadius);
-
-        if (NotchShadowWrapper?.Effect is System.Windows.Media.Effects.DropShadowEffect dse)
-        {
-            if (!_notchShadowDefaultsCaptured)
+            if (GlassGrainOverlay != null)
             {
-                _notchShadowDefaultOpacity = dse.Opacity;
-                _notchShadowDefaultBlur = dse.BlurRadius;
-                _notchShadowDefaultsCaptured = true;
+                double grainOpacity = Math.Clamp(cfg.Noise * 1.5, 0.0, 1.0);
+                GlassGrainOverlay.Opacity = grainOpacity;
+                GlassGrainOverlay.Visibility = grainOpacity > 0.005 ? Visibility.Visible : Visibility.Collapsed;
+                GlassGrainOverlay.Background = GlassGrainBrush.Instance;
             }
-            dse.Opacity = Math.Clamp(cfg.ShadowOpacity, 0, 1);
-            dse.BlurRadius = Math.Clamp(cfg.ShadowSpread, 0, 60);
-        }
 
-        _lastDynamicTopCornerR = NotchBorder.CornerRadius.TopLeft;
-        _lastDynamicBottomCornerR = NotchBorder.CornerRadius.BottomLeft;
-        _liquidGlass?.SetParams(new LiquidGlassController.GlassParams
+            ApplyOpticalRimLevels(cfg.EdgeHighlight, cfg.Specular, cfg.Fresnel, cfg.ChromaticAberration);
+
+            if (_glassRefractionEffect != null)
+            {
+                _glassRefractionEffect.HighlightStrength = cfg.TouchLight;
+            }
+
+            _glassMaterialPresenter.SyncCornerRadius(NotchBorder.CornerRadius);
+
+            if (NotchShadowWrapper?.Effect is System.Windows.Media.Effects.DropShadowEffect dse)
+            {
+                if (!_notchShadowDefaultsCaptured)
+                {
+                    _notchShadowDefaultOpacity = dse.Opacity;
+                    _notchShadowDefaultBlur = dse.BlurRadius;
+                    _notchShadowDefaultsCaptured = true;
+                }
+                dse.Opacity = Math.Clamp(cfg.ShadowOpacity, 0, 1);
+                dse.BlurRadius = Math.Clamp(cfg.ShadowSpread, 0, 60);
+            }
+
+            _lastDynamicTopCornerR = NotchBorder.CornerRadius.TopLeft;
+            _lastDynamicBottomCornerR = NotchBorder.CornerRadius.BottomLeft;
+            _liquidGlass?.SetParams(new LiquidGlassController.GlassParams
+            {
+                PowerFactor = cfg.PowerFactor,
+                RefractionA = cfg.RefractionA,
+                RefractionB = cfg.RefractionB,
+                RefractionC = cfg.RefractionC,
+                RefractionD = cfg.RefractionD,
+                FPower = cfg.FPower,
+                Noise = cfg.Noise,
+                GlowWeight = cfg.GlowWeight,
+                GlowBias = cfg.GlowBias,
+                GlowEdge0 = cfg.GlowEdge0,
+                GlowEdge1 = cfg.GlowEdge1,
+                Refraction = cfg.Refraction,
+                EdgeBend = cfg.EdgeBend,
+                ChromaticAberration = cfg.ChromaticAberration,
+                Distortion = VNotch.Services.AnimationConfig.ReduceMotion ? 0.0 : cfg.Distortion,
+                ZRadius = cfg.ZRadius,
+                Saturation = cfg.Saturation,
+                Brightness = cfg.Brightness,
+                BevelMode = cfg.BevelMode,
+                TopCornerRadius = _lastDynamicTopCornerR,
+                BottomCornerRadius = _lastDynamicBottomCornerR
+            });
+        }
+        catch (Exception ex)
         {
-            PowerFactor = cfg.PowerFactor,
-            RefractionA = cfg.RefractionA,
-            RefractionB = cfg.RefractionB,
-            RefractionC = cfg.RefractionC,
-            RefractionD = cfg.RefractionD,
-            FPower = cfg.FPower,
-            Noise = cfg.Noise,
-            GlowWeight = cfg.GlowWeight,
-            GlowBias = cfg.GlowBias,
-            GlowEdge0 = cfg.GlowEdge0,
-            GlowEdge1 = cfg.GlowEdge1,
-            Refraction = cfg.Refraction,
-            EdgeBend = cfg.EdgeBend,
-            ChromaticAberration = cfg.ChromaticAberration,
-            Distortion = VNotch.Services.AnimationConfig.ReduceMotion ? 0.0 : cfg.Distortion,
-            ZRadius = cfg.ZRadius,
-            Saturation = cfg.Saturation,
-            Brightness = cfg.Brightness,
-            BevelMode = cfg.BevelMode,
-            TopCornerRadius = _lastDynamicTopCornerR,
-            BottomCornerRadius = _lastDynamicBottomCornerR
-        });
+            DisableLiquidGlassAfterFatalError("ApplyLiquidGlassConfig", ex);
+        }
     }
 
     private System.Windows.Media.Effects.BlurEffect? _glassHostBlur;
@@ -481,6 +508,20 @@ public partial class MainWindow
         return (fallbackLeft, fallbackTop);
     }
 
+    internal static (double Width, double Height) ComputeSafeBackdropImageSize(
+        double sourceW, double sourceH, double dpiScale, double scaleX, double scaleY)
+    {
+        double safeSrcW = double.IsFinite(sourceW) && sourceW > 0 ? sourceW : 1.0;
+        double safeSrcH = double.IsFinite(sourceH) && sourceH > 0 ? sourceH : 1.0;
+        double safeDpi = double.IsFinite(dpiScale) ? Math.Clamp(dpiScale, 0.5, 4.0) : 1.0;
+        double safeScaleX = double.IsFinite(scaleX) && scaleX > 0 ? Math.Clamp(scaleX, 0.25, 4.0) : 1.0;
+        double safeScaleY = double.IsFinite(scaleY) && scaleY > 0 ? Math.Clamp(scaleY, 0.25, 4.0) : 1.0;
+
+        double imageWidth = Math.Clamp(safeSrcW / (safeDpi * safeScaleX), 1.0, 8192.0);
+        double imageHeight = Math.Clamp(safeSrcH / (safeDpi * safeScaleY), 1.0, 8192.0);
+        return (imageWidth, imageHeight);
+    }
+
     private void UpdateShaderGeometryPerFrame()
     {
         if (!UseGpuRefraction) return;
@@ -498,10 +539,7 @@ public partial class MainWindow
         // hover scale so WPF does not magnify the captured desktop a second time.
         double scaleX = NotchScale?.ScaleX ?? 1.0;
         double scaleY = NotchScale?.ScaleY ?? 1.0;
-        if (!double.IsFinite(scaleX) || scaleX <= 0) scaleX = 1.0;
-        if (!double.IsFinite(scaleY) || scaleY <= 0) scaleY = 1.0;
-        double imageWidth = sourceW / (dpiScale * scaleX);
-        double imageHeight = sourceH / (dpiScale * scaleY);
+        var (imageWidth, imageHeight) = ComputeSafeBackdropImageSize(sourceW, sourceH, dpiScale, scaleX, scaleY);
         if (!double.IsFinite(GlassBackdropImage.Width) || Math.Abs(GlassBackdropImage.Width - imageWidth) > 0.01)
             GlassBackdropImage.Width = imageWidth;
         if (!double.IsFinite(GlassBackdropImage.Height) || Math.Abs(GlassBackdropImage.Height - imageHeight) > 0.01)
@@ -1095,46 +1133,53 @@ public partial class MainWindow
     {
         if (_liquidGlass == null || !IsLiquidGlassEnabled) return;
 
-        if (_liquidGlass.HasPresentedFrame)
-        {
-            _glassGpuRetrySeconds = 5;
-            if (_glassInitialFramePending)
-            {
-                _glassInitialFramePending = false;
-                GlassBackdropHost.BeginAnimation(OpacityProperty, null);
-                GlassBackdropHost.Opacity = _glassConfiguredOpacity;
-            }
-        }
-
-        // When idle and not animating, skip redundant per-frame recalculations and DependencyProperty updates
-        if (!_isAnimating && !_glassRegionPushActive && !_glassInitialFramePending)
-        {
-            return;
-        }
-
-        _hasCachedFrameMetrics = false;
-        GetOrComputeFrameMetrics();
-        _hasCachedFrameMetrics = true;
         try
         {
-            if (_isAnimating || _glassRegionPushActive)
+            if (_liquidGlass.HasPresentedFrame)
             {
-                _liquidGlass.SetLiveRegion(GetGlassCaptureRegion());
+                _glassGpuRetrySeconds = 5;
+                if (_glassInitialFramePending)
+                {
+                    _glassInitialFramePending = false;
+                    GlassBackdropHost.BeginAnimation(OpacityProperty, null);
+                    GlassBackdropHost.Opacity = _glassConfiguredOpacity;
+                }
             }
 
-            double curHeight = GlassBackdropHost?.ActualHeight ?? 0;
-            if (Math.Abs(curHeight - _lastActualHeight) > 0.1)
+            // When idle and not animating, skip redundant per-frame recalculations and DependencyProperty updates
+            if (!_isAnimating && !_glassRegionPushActive && !_glassInitialFramePending)
             {
-                _lastActualHeight = curHeight;
-                UpdateDynamicGlassParams();
+                return;
             }
 
-            UpdateDynamicFresnel(_liquidGlass.CurrentBackdropOptics);
-            UpdateShaderGeometryPerFrame();
-        }
-        finally
-        {
             _hasCachedFrameMetrics = false;
+            GetOrComputeFrameMetrics();
+            _hasCachedFrameMetrics = true;
+            try
+            {
+                if (_isAnimating || _glassRegionPushActive)
+                {
+                    _liquidGlass.SetLiveRegion(GetGlassCaptureRegion());
+                }
+
+                double curHeight = GlassBackdropHost?.ActualHeight ?? 0;
+                if (Math.Abs(curHeight - _lastActualHeight) > 0.1)
+                {
+                    _lastActualHeight = curHeight;
+                    UpdateDynamicGlassParams();
+                }
+
+                UpdateDynamicFresnel(_liquidGlass.CurrentBackdropOptics);
+                UpdateShaderGeometryPerFrame();
+            }
+            finally
+            {
+                _hasCachedFrameMetrics = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            DisableLiquidGlassAfterFatalError("OnLiquidGlassFrameUpdate", ex);
         }
     }
 

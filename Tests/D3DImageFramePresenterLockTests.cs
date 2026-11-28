@@ -85,6 +85,8 @@ public sealed class D3DImageFramePresenterLockTests
     private sealed class CompositorTarget : ID3DFrameTarget
     {
         public ImageSource ImageSource { get; } = new WriteableBitmap(8, 8, 96, 96, PixelFormats.Bgra32, null);
+        public int PixelWidth => 8;
+        public int PixelHeight => 8;
         public bool IsFrontBufferAvailable => true;
         public event DependencyPropertyChangedEventHandler IsFrontBufferAvailableChanged { add { } remove { } }
         public bool Writable { get; set; } = true;

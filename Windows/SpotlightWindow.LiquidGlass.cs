@@ -119,178 +119,218 @@ public partial class SpotlightWindow
     {
         if (GlassBackdropHost == null) return;
 
-        if (IsLiquidGlassEnabled)
+        try
         {
-            bool sysTrans = IsSystemTransparencyEnabled();
-            if (!sysTrans)
+            if (IsLiquidGlassEnabled)
             {
-                Shell.Background = (Brush)FindResource("ShellBrush");
-                GlassMaterialClipHost.Visibility = Visibility.Collapsed;
-                GlassBackdropHost.Visibility = Visibility.Collapsed;
-                GlassBackdropHost.Background = null;
-                GlassTintOverlay.Visibility = Visibility.Collapsed;
-                SetOpticalRimVisibility(Visibility.Collapsed);
-                if (GlassDarkOverlay != null) GlassDarkOverlay.Visibility = Visibility.Collapsed;
+                bool sysTrans = IsSystemTransparencyEnabled();
+                if (!sysTrans)
+                {
+                    RestoreDefaultSpotlightShellVisuals();
+                    return;
+                }
 
-                _liquidGlass?.Stop();
-                DetachGpuRefraction();
+                Shell.Background = Brushes.Transparent;
+                Shell.BorderThickness = new Thickness(0);
+                GlassBackdropHost.Background = _glassBaseFill;
+                GlassMaterialClipHost.Visibility = Visibility.Visible;
+                GlassBackdropHost.Visibility = Visibility.Visible;
+                GlassTintOverlay.Visibility = Visibility.Visible;
+                SetOpticalRimVisibility(Visibility.Visible);
+                if (GlassDarkOverlay != null)
+                {
+                    GlassDarkOverlay.Visibility = Visibility.Visible;
+                    if (IsSpotlightOpen && !_entranceActive && !_isClosing && !_preparingGlassEntrance)
+                        AnimateGlassReadability(true);
+                }
+                if (GlassGrainOverlay != null) GlassGrainOverlay.Background = GlassGrainBrush.Instance;
+
                 CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
-                return;
+                if (IsSpotlightOpen)
+                    CompositionTarget.Rendering += OnLiquidGlassFrameUpdate;
+
+                int targetFps = _settings.LiquidGlass?.TargetFps ?? 0;
+                if (targetFps <= 0) targetFps = AnimationConfig.TargetFps;
+
+                IntPtr hwnd = EnsureHwnd();
+
+                _liquidGlass ??= new LiquidGlassController(
+                    GlassBackdropImage,
+                    () => _hwnd,
+                    GetGlassCaptureRegion,
+                    activeFps: Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps),
+                    logTag: "SPOTLIGHT",
+                    maxRegionWidth: (int)Math.Ceiling(800 * GetGlassDpiScale()),
+                    maxRegionHeight: (int)Math.Ceiling(700 * GetGlassDpiScale()));
+
+                UpdateGlassCaptureExtent();
+
+                _liquidGlass.HideFromScreenCapture = _settings.LiquidGlass?.HideFromScreenCapture ?? false;
+                _liquidGlass.SetAnimating(_entranceActive || _isClosing);
+
+                if (IsSpotlightOpen)
+                    ConfigureGpuRefraction();
+                ApplyLiquidGlassConfig();
+
+                if (hwnd != IntPtr.Zero && IsSpotlightOpen && !_isClosing && !_preparingGlassEntrance)
+                {
+                    _liquidGlass.Start();
+                }
             }
-
-            Shell.Background = Brushes.Transparent;
-            Shell.BorderThickness = new Thickness(0);
-            GlassBackdropHost.Background = _glassBaseFill;
-            GlassMaterialClipHost.Visibility = Visibility.Visible;
-            GlassBackdropHost.Visibility = Visibility.Visible;
-            GlassTintOverlay.Visibility = Visibility.Visible;
-            SetOpticalRimVisibility(Visibility.Visible);
-            if (GlassDarkOverlay != null)
+            else
             {
-                GlassDarkOverlay.Visibility = Visibility.Visible;
-                if (IsSpotlightOpen && !_entranceActive && !_isClosing && !_preparingGlassEntrance)
-                    AnimateGlassReadability(true);
-            }
-            if (GlassGrainOverlay != null) GlassGrainOverlay.Background = GlassGrainBrush.Instance;
-
-            CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
-            if (IsSpotlightOpen)
-                CompositionTarget.Rendering += OnLiquidGlassFrameUpdate;
-
-            int targetFps = _settings.LiquidGlass?.TargetFps ?? 0;
-            if (targetFps <= 0) targetFps = AnimationConfig.TargetFps;
-
-            IntPtr hwnd = EnsureHwnd();
-
-            _liquidGlass ??= new LiquidGlassController(
-                GlassBackdropImage,
-                () => _hwnd,
-                GetGlassCaptureRegion,
-                activeFps: Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps),
-                logTag: "SPOTLIGHT",
-                maxRegionWidth: (int)Math.Ceiling(800 * GetGlassDpiScale()),
-                maxRegionHeight: (int)Math.Ceiling(700 * GetGlassDpiScale()));
-
-            UpdateGlassCaptureExtent();
-
-            _liquidGlass.HideFromScreenCapture = _settings.LiquidGlass?.HideFromScreenCapture ?? false;
-            _liquidGlass.SetAnimating(_entranceActive || _isClosing);
-
-            if (IsSpotlightOpen)
-                ConfigureGpuRefraction();
-            ApplyLiquidGlassConfig();
-
-            if (hwnd != IntPtr.Zero && IsSpotlightOpen && !_isClosing && !_preparingGlassEntrance)
-            {
-                _liquidGlass.Start();
+                RestoreDefaultSpotlightShellVisuals();
+                RestoreShadow(animate: false);
             }
         }
-        else
+        catch (Exception ex)
         {
-            _liquidGlass?.Stop();
-            DetachGpuRefraction();
-            CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
+            DisableSpotlightLiquidGlassAfterError("ApplyLiquidGlassSkin", ex);
+        }
+    }
 
-            Shell.Background = (Brush)FindResource("ShellBrush");
-            GlassMaterialClipHost.Visibility = Visibility.Collapsed;
-            GlassBackdropHost.Visibility = Visibility.Collapsed;
-            GlassBackdropHost.Background = null;
-            GlassTintOverlay.Visibility = Visibility.Collapsed;
-            if (GlassGrainOverlay != null)
+    private void RestoreDefaultSpotlightShellVisuals()
+    {
+        _liquidGlass?.Stop();
+        DetachGpuRefraction();
+        CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
+
+        Shell.Background = (Brush)FindResource("ShellBrush");
+        GlassMaterialClipHost.Visibility = Visibility.Collapsed;
+        GlassBackdropHost.Visibility = Visibility.Collapsed;
+        GlassBackdropHost.Background = null;
+        GlassTintOverlay.Visibility = Visibility.Collapsed;
+        if (GlassGrainOverlay != null)
+        {
+            GlassGrainOverlay.Visibility = Visibility.Collapsed;
+            GlassGrainOverlay.Opacity = 0;
+        }
+        SetOpticalRimVisibility(Visibility.Collapsed);
+        if (GlassDarkOverlay != null)
+        {
+            GlassDarkOverlay.Visibility = Visibility.Collapsed;
+            GlassDarkOverlay.Opacity = 0;
+        }
+    }
+
+    private void DisableSpotlightLiquidGlassAfterError(string stage, Exception ex)
+    {
+        try
+        {
+            RuntimeLog.Error("LIQUIDGLASS", ex, $"Spotlight Liquid Glass failed at {stage}; reverting Spotlight to Default shell.");
+        }
+        catch { }
+
+        _settings.NotchStyle = "default";
+        _gpuRefractionFailed = true;
+        try
+        {
+            if (GlassBackdropHost != null)
             {
-                GlassGrainOverlay.Visibility = Visibility.Collapsed;
-                GlassGrainOverlay.Opacity = 0;
+                RestoreDefaultSpotlightShellVisuals();
+                RestoreShadow(animate: false);
             }
-            SetOpticalRimVisibility(Visibility.Collapsed);
-            if (GlassDarkOverlay != null)
+        }
+        catch
+        {
+            try
             {
-                GlassDarkOverlay.Visibility = Visibility.Collapsed;
-                GlassDarkOverlay.Opacity = 0;
+                CompositionTarget.Rendering -= OnLiquidGlassFrameUpdate;
+                _liquidGlass?.Stop();
+                DetachGpuRefraction();
             }
-            RestoreShadow(animate: false);
+            catch { }
         }
     }
 
     private void ApplyLiquidGlassConfig()
     {
         if (GlassBackdropHost == null) return;
-        var cfg = _settings.LiquidGlass ?? new LiquidGlassConfig();
-        _lastGpuGeometry = null;
-        _lastAppliedGpuOptics = null;
-
-        double dipRadius = Math.Clamp(cfg.BlurAmount, 0, 1) * 28.0;
-        double dpiScale = GetGlassDpiScale();
-        int gaussianSigma = (int)Math.Round(dipRadius * dpiScale);
-        if (_liquidGlass != null)
+        try
         {
-            _liquidGlass.SetBlur(gaussianSigma);
-            _liquidGlass.HideFromScreenCapture = cfg.HideFromScreenCapture;
+            var cfg = _settings.LiquidGlass ?? new LiquidGlassConfig();
+            _lastGpuGeometry = null;
+            _lastAppliedGpuOptics = null;
 
-            int targetFps = cfg.TargetFps;
-            if (targetFps <= 0) targetFps = AnimationConfig.TargetFps;
-
-            _liquidGlass.UpdateFps(Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps));
-            if (UseGpuRefraction)
+            double dipRadius = Math.Clamp(cfg.BlurAmount, 0, 1) * 28.0;
+            double dpiScale = GetGlassDpiScale();
+            int gaussianSigma = (int)Math.Round(dipRadius * dpiScale);
+            if (_liquidGlass != null)
             {
-                GlassBackdropImage.HorizontalAlignment = HorizontalAlignment.Left;
-                GlassBackdropImage.VerticalAlignment = VerticalAlignment.Top;
-                GlassBackdropImage.Width = _liquidGlass.SurfaceWidth / dpiScale;
-                GlassBackdropImage.Height = _liquidGlass.SurfaceHeight / dpiScale;
+                _liquidGlass.SetBlur(gaussianSigma);
+                _liquidGlass.HideFromScreenCapture = cfg.HideFromScreenCapture;
+
+                int targetFps = cfg.TargetFps;
+                if (targetFps <= 0) targetFps = AnimationConfig.TargetFps;
+
+                _liquidGlass.UpdateFps(Math.Clamp(targetFps, 30, LiquidGlassController.MaxTargetFps));
+                if (UseGpuRefraction)
+                {
+                    GlassBackdropImage.HorizontalAlignment = HorizontalAlignment.Left;
+                    GlassBackdropImage.VerticalAlignment = VerticalAlignment.Top;
+                    var (imgW, imgH) = MainWindow.ComputeSafeBackdropImageSize(_liquidGlass.SurfaceWidth, _liquidGlass.SurfaceHeight, dpiScale, 1.0, 1.0);
+                    GlassBackdropImage.Width = imgW;
+                    GlassBackdropImage.Height = imgH;
+                }
             }
+
+            ApplyGpuBlur(cfg.BlurAmount);
+            GlassBackdropHost.Opacity = Math.Clamp(cfg.Opacity, 0, 1);
+
+            if (GlassGrainOverlay != null)
+            {
+                double grainOpacity = Math.Clamp(cfg.Noise * 1.5, 0.0, 1.0);
+                GlassGrainOverlay.Opacity = grainOpacity;
+                GlassGrainOverlay.Visibility = grainOpacity > 0.005 ? Visibility.Visible : Visibility.Collapsed;
+                GlassGrainOverlay.Background = GlassGrainBrush.Instance;
+            }
+
+            ApplyOpticalRimLevels(cfg.EdgeHighlight, cfg.Specular, cfg.Fresnel, cfg.ChromaticAberration);
+
+            if (_glassRefractionEffect != null)
+            {
+                _glassRefractionEffect.HighlightStrength = cfg.TouchLight;
+            }
+
+            SyncGlassCornerRadius(Shell.CornerRadius);
+
+            if (Shell.Effect is DropShadowEffect dse)
+            {
+                dse.Opacity = Math.Clamp(cfg.ShadowOpacity, 0, 1);
+                dse.BlurRadius = Math.Clamp(cfg.ShadowSpread, 0, 60);
+            }
+
+            _liquidGlass?.SetParams(new LiquidGlassController.GlassParams
+            {
+                PowerFactor = cfg.PowerFactor,
+                RefractionA = cfg.RefractionA,
+                RefractionB = cfg.RefractionB,
+                RefractionC = cfg.RefractionC,
+                RefractionD = cfg.RefractionD,
+                FPower = cfg.FPower,
+                Noise = cfg.Noise,
+                GlowWeight = cfg.GlowWeight,
+                GlowBias = cfg.GlowBias,
+                GlowEdge0 = cfg.GlowEdge0,
+                GlowEdge1 = cfg.GlowEdge1,
+                Refraction = cfg.Refraction,
+                EdgeBend = cfg.EdgeBend,
+                ChromaticAberration = cfg.ChromaticAberration,
+                Distortion = cfg.Distortion,
+                ZRadius = cfg.ZRadius,
+                Saturation = cfg.Saturation,
+                Brightness = cfg.Brightness,
+                BevelMode = cfg.BevelMode,
+                TopCornerRadius = Shell.CornerRadius.TopLeft,
+                BottomCornerRadius = Shell.CornerRadius.BottomLeft
+            });
+
+            UpdateShaderGeometryPerFrame();
         }
-
-        ApplyGpuBlur(cfg.BlurAmount);
-        GlassBackdropHost.Opacity = Math.Clamp(cfg.Opacity, 0, 1);
-
-        if (GlassGrainOverlay != null)
+        catch (Exception ex)
         {
-            double grainOpacity = Math.Clamp(cfg.Noise * 1.5, 0.0, 1.0);
-            GlassGrainOverlay.Opacity = grainOpacity;
-            GlassGrainOverlay.Visibility = grainOpacity > 0.005 ? Visibility.Visible : Visibility.Collapsed;
-            GlassGrainOverlay.Background = GlassGrainBrush.Instance;
+            DisableSpotlightLiquidGlassAfterError("ApplyLiquidGlassConfig", ex);
         }
-
-        ApplyOpticalRimLevels(cfg.EdgeHighlight, cfg.Specular, cfg.Fresnel, cfg.ChromaticAberration);
-
-        if (_glassRefractionEffect != null)
-        {
-            _glassRefractionEffect.HighlightStrength = cfg.TouchLight;
-        }
-
-        SyncGlassCornerRadius(Shell.CornerRadius);
-
-        if (Shell.Effect is DropShadowEffect dse)
-        {
-            dse.Opacity = Math.Clamp(cfg.ShadowOpacity, 0, 1);
-            dse.BlurRadius = Math.Clamp(cfg.ShadowSpread, 0, 60);
-        }
-
-        _liquidGlass?.SetParams(new LiquidGlassController.GlassParams
-        {
-            PowerFactor = cfg.PowerFactor,
-            RefractionA = cfg.RefractionA,
-            RefractionB = cfg.RefractionB,
-            RefractionC = cfg.RefractionC,
-            RefractionD = cfg.RefractionD,
-            FPower = cfg.FPower,
-            Noise = cfg.Noise,
-            GlowWeight = cfg.GlowWeight,
-            GlowBias = cfg.GlowBias,
-            GlowEdge0 = cfg.GlowEdge0,
-            GlowEdge1 = cfg.GlowEdge1,
-            Refraction = cfg.Refraction,
-            EdgeBend = cfg.EdgeBend,
-            ChromaticAberration = cfg.ChromaticAberration,
-            Distortion = cfg.Distortion,
-            ZRadius = cfg.ZRadius,
-            Saturation = cfg.Saturation,
-            Brightness = cfg.Brightness,
-            BevelMode = cfg.BevelMode,
-            TopCornerRadius = Shell.CornerRadius.TopLeft,
-            BottomCornerRadius = Shell.CornerRadius.BottomLeft
-        });
-
-        UpdateShaderGeometryPerFrame();
     }
 
     private void ConfigureGpuRefraction()
@@ -681,7 +721,14 @@ public partial class SpotlightWindow
 
     private void OnLiquidGlassFrameUpdate(object? sender, EventArgs e)
     {
-        SyncLiveGlassFrame(updateDynamicFresnel: true);
+        try
+        {
+            SyncLiveGlassFrame(updateDynamicFresnel: true);
+        }
+        catch (Exception ex)
+        {
+            DisableSpotlightLiquidGlassAfterError("OnLiquidGlassFrameUpdate", ex);
+        }
     }
 
     private void AnimateGlassReadability(bool opened, bool animate = true)

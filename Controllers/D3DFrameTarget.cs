@@ -8,6 +8,8 @@ namespace VNotch.Controllers;
 internal interface ID3DFrameTarget
 {
     ImageSource ImageSource { get; }
+    int PixelWidth { get; }
+    int PixelHeight { get; }
     bool IsFrontBufferAvailable { get; }
     event DependencyPropertyChangedEventHandler IsFrontBufferAvailableChanged;
     // WPF requires Unlock after every non-throwing TryLock, including a timeout.
@@ -22,6 +24,8 @@ internal sealed class D3DFrameTarget : ID3DFrameTarget
 {
     private readonly D3DImage _image = new();
     public ImageSource ImageSource => _image;
+    public int PixelWidth => _image.PixelWidth;
+    public int PixelHeight => _image.PixelHeight;
     public bool IsFrontBufferAvailable => _image.IsFrontBufferAvailable;
     public event DependencyPropertyChangedEventHandler IsFrontBufferAvailableChanged
     {

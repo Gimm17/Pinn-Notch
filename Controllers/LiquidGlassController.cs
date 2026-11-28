@@ -97,6 +97,7 @@ public sealed class LiquidGlassController : IDisposable
     private int _displayRefreshHz;
     private volatile bool _animating;
     private volatile bool _presentationPaused;
+    private volatile bool _inMandatoryPacingWait;
     private readonly AutoResetEvent _idleWakeEvent = new(false);
     private int _disposed;
     private volatile bool _forceRefreshNeeded;
@@ -677,7 +678,7 @@ public sealed class LiquidGlassController : IDisposable
         {
             IsBackground = true,
             Name = "LiquidGlassRender",
-            Priority = ThreadPriority.AboveNormal
+            Priority = ThreadPriority.Normal
         };
         _worker.Start();
     }
@@ -1108,12 +1109,29 @@ public sealed class LiquidGlassController : IDisposable
             // Discard timing debt and yield instead of running continuously when
             // overloaded. Input/render work needs time to drain as well.
             double recoveryDelayMs = Math.Max(2, Math.Min(16, frameIntervalMs * 0.2));
-            SleepUntilRenderDeadline(recoveryDelayMs);
+            _inMandatoryPacingWait = true;
+            try
+            {
+                SleepUntilRenderDeadline(recoveryDelayMs);
+            }
+            finally
+            {
+                _inMandatoryPacingWait = false;
+            }
             return nowMs + recoveryDelayMs;
         }
         if (nextFrameAtMs > nowMs)
         {
-            SleepUntilRenderDeadline(nextFrameAtMs - nowMs);
+            bool lockPacing = _animating;
+            if (lockPacing) _inMandatoryPacingWait = true;
+            try
+            {
+                SleepUntilRenderDeadline(nextFrameAtMs - nowMs);
+            }
+            finally
+            {
+                if (lockPacing) _inMandatoryPacingWait = false;
+            }
         }
         return nextFrameAtMs;
     }
@@ -1143,7 +1161,8 @@ public sealed class LiquidGlassController : IDisposable
             _liveRegionRevision++;
             _regionQueryCompleted = false;
         }
-        SignalWakeEventSafe();
+        if (!_inMandatoryPacingWait)
+            SignalWakeEventSafe();
     }
 
     public void ClearLiveRegion()
@@ -1380,7 +1399,15 @@ public sealed class LiquidGlassController : IDisposable
         // Wait on _idleWakeEvent with timeout to remain interruptible.
         RequestRenderTimerPeriod();
         int fallbackMs = (int)Math.Max(1, Math.Round(waitMs));
-        bool signaled = _idleWakeEvent.WaitOne(fallbackMs);
+        bool signaled;
+        try
+        {
+            signaled = _idleWakeEvent.WaitOne(fallbackMs);
+        }
+        catch (ObjectDisposedException)
+        {
+            return false;
+        }
         if (signaled)
         {
             return false;
@@ -2072,6 +2099,9 @@ public sealed class LiquidGlassController : IDisposable
 
     private void UpdatePresentBitmap(int w, int h, byte[] buffer, double presentDpi, double txDip, double tyDip)
     {
+        if (w <= 0 || h <= 0 || buffer.Length < checked(w * h * 4))
+            return;
+
         bool dpiChanged = _bitmap != null && Math.Abs(_bitmap.DpiX - presentDpi) > 0.5;
         bool needsBitmap = _bitmap == null || dpiChanged ||
             _bitmap.PixelWidth < w || _bitmap.PixelHeight < h;

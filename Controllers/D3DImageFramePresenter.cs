@@ -50,8 +50,8 @@ internal sealed class D3DImageFramePresenter : IDisposable
         return (Interlocked.Exchange(ref _transferredBytes, 0), frames,
             frames == 0 ? 0 : ticks * 1000.0 / Stopwatch.Frequency / frames);
     }
-    private bool _disposed;
-    private bool _failed;
+    private volatile bool _disposed;
+    private volatile bool _failed;
     private int _sessionGeneration;
     private bool _acceptingFrames;
 
@@ -82,6 +82,12 @@ internal sealed class D3DImageFramePresenter : IDisposable
         if (surfaceHeight <= 0)
             throw new ArgumentOutOfRangeException(nameof(surfaceHeight));
 
+        int renderTier = RenderCapability.Tier >> 16;
+        if (renderTier < 2)
+            throw new NotSupportedException($"WPF Tier 2 hardware rendering is required for GPU Liquid Glass (current tier={renderTier}).");
+        if (!RenderCapability.IsPixelShaderVersionSupported(3, 0))
+            throw new NotSupportedException("WPF Pixel Shader 3.0 hardware support is required for GPU Liquid Glass.");
+
         _surfaceWidth = surfaceWidth;
         _surfaceHeight = surfaceHeight;
         _presentAction = PresentPendingFrame;
@@ -97,6 +103,16 @@ internal sealed class D3DImageFramePresenter : IDisposable
         _direct3D = D3D9.Direct3DCreate9Ex();
         try
         {
+            uint adapterOrdinal = ResolveAdapterOrdinal(_direct3D, windowHandle);
+            Capabilities caps = _direct3D.GetDeviceCaps(adapterOrdinal, DeviceType.Hardware);
+            if ((long)caps.MaxTextureWidth < surfaceWidth ||
+                (long)caps.MaxTextureHeight < surfaceHeight ||
+                caps.MaxPixelShader30InstructionSlots <= 0)
+            {
+                throw new NotSupportedException(
+                    $"D3D9 adapter {adapterOrdinal} lacks required capabilities (MaxTexture={caps.MaxTextureWidth}x{caps.MaxTextureHeight}, PS3Slots={caps.MaxPixelShader30InstructionSlots}).");
+            }
+
             var present = new PresentParameters
             {
                 BackBufferWidth = 1,
@@ -111,14 +127,28 @@ internal sealed class D3DImageFramePresenter : IDisposable
                 PresentationInterval = PresentInterval.Immediate
             };
 
-            _device = _direct3D.CreateDeviceEx(
-                0,
-                DeviceType.Hardware,
-                windowHandle,
-                CreateFlags.Multithreaded |
-                CreateFlags.FpuPreserve |
-                CreateFlags.HardwareVertexProcessing,
-                present);
+            try
+            {
+                _device = _direct3D.CreateDeviceEx(
+                    adapterOrdinal,
+                    DeviceType.Hardware,
+                    windowHandle,
+                    CreateFlags.Multithreaded |
+                    CreateFlags.FpuPreserve |
+                    CreateFlags.HardwareVertexProcessing,
+                    present);
+            }
+            catch
+            {
+                _device = _direct3D.CreateDeviceEx(
+                    adapterOrdinal,
+                    DeviceType.Hardware,
+                    windowHandle,
+                    CreateFlags.Multithreaded |
+                    CreateFlags.FpuPreserve |
+                    CreateFlags.SoftwareVertexProcessing,
+                    present);
+            }
         }
         catch
         {
@@ -130,6 +160,28 @@ internal sealed class D3DImageFramePresenter : IDisposable
 
         _image.IsFrontBufferAvailableChanged += OnFrontBufferAvailableChanged;
         CompositionTarget.Rendering += OnRendering;
+    }
+
+    private static uint ResolveAdapterOrdinal(IDirect3D9Ex direct3D, IntPtr windowHandle)
+    {
+        try
+        {
+            IntPtr targetMonitor = Win32Interop.MonitorFromWindow(windowHandle, Win32Interop.MONITOR_DEFAULTTONEAREST);
+            if (targetMonitor != IntPtr.Zero)
+            {
+                uint count = direct3D.AdapterCount;
+                for (uint i = 0; i < count; i++)
+                {
+                    if (direct3D.GetAdapterMonitor(i) == targetMonitor)
+                        return i;
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to primary adapter 0 if enumeration fails.
+        }
+        return 0;
     }
 
 #pragma warning disable S107 // High performance D3D presentation pipeline requires individual frame parameters
@@ -350,6 +402,8 @@ internal sealed class D3DImageFramePresenter : IDisposable
                 if (_renderSurface == null || _uploadSurface == null)
                     return;
 
+                _device.CheckDeviceState(IntPtr.Zero);
+
                 // WPF D3DImage.LockImpl increments its lock count even on timeout.
                 // Every non-throwing TryLock needs Unlock; false only forbids writes.
                 // Otherwise one busy compositor frame permanently blocks presentation.
@@ -387,9 +441,12 @@ internal sealed class D3DImageFramePresenter : IDisposable
 
                     int dirtyWidth = Math.Max(frameWidth, _lastDirtyWidth);
                     int dirtyHeight = Math.Max(frameHeight, _lastDirtyHeight);
-                    _image.AddDirtyRect(fullDirty
+                    Int32Rect rawDirtyRect = fullDirty
                         ? new Int32Rect(0, 0, dirtyWidth, dirtyHeight)
-                        : new Int32Rect(0, dirtyTop, frameWidth, dirtyBottom - dirtyTop));
+                        : new Int32Rect(0, dirtyTop, frameWidth, dirtyBottom - dirtyTop);
+                    Int32Rect clampedDirty = ClampDirtyRect(rawDirtyRect, _image.PixelWidth, _image.PixelHeight);
+                    if (!clampedDirty.IsEmpty && clampedDirty.Width > 0 && clampedDirty.Height > 0)
+                        _image.AddDirtyRect(clampedDirty);
                     _lastDirtyWidth = frameWidth;
                     _lastDirtyHeight = frameHeight;
 
@@ -427,6 +484,25 @@ internal sealed class D3DImageFramePresenter : IDisposable
         // All callers run on the dispatcher. Reuse one timer instead of creating
         // Task/continuation/closure objects during every buffer-contention retry.
         _retryTimer.Start();
+    }
+
+    internal static Int32Rect ClampDirtyRect(Int32Rect rect, int pixelWidth, int pixelHeight)
+    {
+        if (pixelWidth <= 0 || pixelHeight <= 0 || rect.IsEmpty || rect.Width <= 0 || rect.Height <= 0)
+            return Int32Rect.Empty;
+
+        int left = Math.Clamp(rect.X, 0, pixelWidth);
+        int top = Math.Clamp(rect.Y, 0, pixelHeight);
+        long requestedRight = (long)rect.X + rect.Width;
+        long requestedBottom = (long)rect.Y + rect.Height;
+        int right = (int)Math.Clamp(requestedRight, left, pixelWidth);
+        int bottom = (int)Math.Clamp(requestedBottom, top, pixelHeight);
+        int width = right - left;
+        int height = bottom - top;
+        if (width <= 0 || height <= 0)
+            return Int32Rect.Empty;
+
+        return new Int32Rect(left, top, width, height);
     }
 
     internal static GlassDirtyRows NormalizeDirtyRows(GlassDirtyRows rows, int frameHeight, bool fullDirty)
@@ -538,9 +614,10 @@ internal sealed class D3DImageFramePresenter : IDisposable
 
     private void DetachBackBuffer()
     {
-        _image.Lock();
+        bool writable = _image.TryLock(new Duration(TimeSpan.FromMilliseconds(5)));
         try
         {
+            if (!writable) return;
             _image.SetBackBuffer(D3DResourceType.IDirect3DSurface9, IntPtr.Zero);
         }
         finally

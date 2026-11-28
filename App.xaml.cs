@@ -19,6 +19,10 @@ public partial class App : Application
     private static string MutexName => SingleInstanceGuard.GetCurrentUserMutexName();
     private Task? _shutdownTask;
     private bool _servicesDisposed;
+    private readonly StartupCrashGuard _startupGuard = new();
+    private System.Windows.Threading.DispatcherTimer? _startupStabilityTimer;
+    private bool _startupGuardSpecialRun;
+    private bool _startupCleanExitAllowed = true;
     internal bool IsShutdownRequested => _shutdownTask != null;
 
     internal static Task RequestShutdownAsync(int exitCode = 0)
@@ -80,6 +84,15 @@ public partial class App : Application
         catch (Exception ex) { RuntimeLog.Error("APP-SHUTDOWN", ex, "Cleanup failed"); }
         finally
         {
+            if (exitCode != 0 || Volatile.Read(ref _fatalUiExceptionInProgress) != 0)
+            {
+                _startupCleanExitAllowed = false;
+            }
+            else if (!_startupGuardSpecialRun)
+            {
+                _startupGuard.MarkCleanExit();
+            }
+
             RuntimeLog.Log("SYSTEM", "Application exit");
             await RuntimeLog.ShutdownAsync(TimeSpan.FromSeconds(2));
             Shutdown(exitCode);
@@ -127,6 +140,7 @@ public partial class App : Application
 
             bool specialStartup = IsSetupOrUninstall(e.Args) ||
                 e.Args.Contains("--test-integrity") || e.Args.Contains("--test-hash");
+            _startupGuardSpecialRun = specialStartup;
             if (!specialStartup && !EnsureSingleInstance(e)) return;
 
             System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
@@ -138,6 +152,11 @@ public partial class App : Application
             SetServices(services.BuildServiceProvider());
             var earlySettings = Services.GetRequiredService<ISettingsService>();
             var loadedSettings = earlySettings.Load();
+            var startupRecovery = !specialStartup ? _startupGuard.BeginStartup(loadedSettings) : default;
+            if (startupRecovery.Recovered)
+            {
+                earlySettings.Save(loadedSettings);
+            }
             NetworkPrivacy.Current.Apply(loadedSettings);
             WindowTitleScanner.UpdateInspectionAllowed(loadedSettings.EnableBrowserUrlInspection);
             WindowAnimationPolicy.SetInvisibleMode(loadedSettings.InvisibleMode);
@@ -199,6 +218,27 @@ public partial class App : Application
             taskbarService.ApplySettings(loadedSettings);
             await RuntimeLog.InitializeNewSessionAsync("vnotch-debug.log");
             RuntimeLog.Log("SYSTEM", $"Application startup. Log file: {RuntimeLog.LogPath}");
+            if (startupRecovery.Recovered && !string.IsNullOrWhiteSpace(startupRecovery.Reason))
+            {
+                RuntimeLog.Warn("STARTUP-RECOVERY", startupRecovery.Reason);
+            }
+            if (!specialStartup)
+            {
+                _startupStabilityTimer = new System.Windows.Threading.DispatcherTimer(
+                    System.Windows.Threading.DispatcherPriority.Background, Dispatcher)
+                {
+                    Interval = TimeSpan.FromSeconds(8)
+                };
+                _startupStabilityTimer.Tick += (_, _) =>
+                {
+                    _startupStabilityTimer?.Stop();
+                    if (Volatile.Read(ref _fatalUiExceptionInProgress) == 0 && !IsShutdownRequested)
+                    {
+                        _startupGuard.MarkHealthy();
+                    }
+                };
+                _startupStabilityTimer.Start();
+            }
             Services.GetRequiredService<AppFileCleanupService>().Start();
             CheckAndShowPostUpdateReleasePage(loadedSettings, earlySettings);
             ServicePrewarmer.Prewarm(Services).SafeFireAndForget("PREWARM");
@@ -247,6 +287,7 @@ public partial class App : Application
 
     private void HandleStartupFailure(Exception ex)
     {
+        _startupCleanExitAllowed = false;
         CrashReporter.LogCrash("App.OnStartup", ex, "Fatal exception during application startup", isTerminating: true);
         try
         {
@@ -374,6 +415,17 @@ public partial class App : Application
             return;
         }
 
+        if (IsLiquidGlassRelatedFailure(args.Exception) && MainWindow is MainWindow mw)
+        {
+            CrashReporter.LogCrash("DispatcherUnhandledException (LiquidGlassRecovered)", args.Exception,
+                "Recovered a Liquid Glass / D3D render exception on the UI dispatcher", isTerminating: false);
+            RuntimeLog.Error("LIQUIDGLASS-RECOVERED", args.Exception,
+                "Recovered a Liquid Glass / D3D render exception; disabling Liquid Glass");
+            mw.HandleLiquidGlassRenderFailure(args.Exception);
+            args.Handled = true;
+            return;
+        }
+
         if (IsRecoverableException(args.Exception))
         {
             CrashReporter.LogCrash("DispatcherUnhandledException (Recovered)", args.Exception,
@@ -384,6 +436,7 @@ public partial class App : Application
             return;
         }
 
+        _startupCleanExitAllowed = false;
         if (Interlocked.Exchange(ref _fatalUiExceptionInProgress, 1) != 0)
         {
             args.Handled = true;
@@ -467,6 +520,13 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (e.ApplicationExitCode == 0 && _startupCleanExitAllowed && !_startupGuardSpecialRun &&
+            Volatile.Read(ref _fatalUiExceptionInProgress) == 0)
+        {
+            _startupGuard.MarkCleanExit();
+        }
+        _startupStabilityTimer?.Stop();
+
         if (!IsRestarting)
         {
             TaskbarIntegrationService.Instance?.RestoreTaskbars();
@@ -520,6 +580,26 @@ public partial class App : Application
         }
 
         RequestShutdownAsync().SafeFireAndForget("APP-RESTART");
+    }
+
+    private static bool IsLiquidGlassRelatedFailure(Exception ex)
+    {
+        for (Exception? current = ex; current != null; current = current.InnerException)
+        {
+            if (current is SharpGen.Runtime.SharpGenException)
+                return true;
+
+            if (current is System.Runtime.InteropServices.COMException comEx &&
+                comEx.HResult == unchecked((int)0x88980406)) // UCEERR_RENDERTHREADFAILURE
+                return true;
+
+            string? stack = current.StackTrace;
+            if (!string.IsNullOrEmpty(stack) &&
+                (stack.Contains("LiquidGlass", StringComparison.OrdinalIgnoreCase) ||
+                 stack.Contains("D3DImageFramePresenter", StringComparison.OrdinalIgnoreCase)))
+                return true;
+        }
+        return false;
     }
 
     private static bool IsRecoverableException(Exception ex)
