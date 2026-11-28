@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/Gimm17/Pinn-Notch/releases">
-    <img src="https://img.shields.io/badge/Release-v2.2.0--stable-00c853?style=for-the-badge&logo=github&labelColor=161828" alt="Latest Release">
+    <img src="https://img.shields.io/badge/Release-v2.2.2--stable-00c853?style=for-the-badge&logo=github&labelColor=161828" alt="Latest Release">
   </a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64)-0078d4?style=for-the-badge&labelColor=161828&logo=windows&logoColor=ffffff" alt="Windows 10 / 11">
   <img src="https://img.shields.io/badge/.NET-8.0%20WPF-512bd4?style=for-the-badge&labelColor=161828&logo=dotnet&logoColor=ffffff" alt=".NET 8">

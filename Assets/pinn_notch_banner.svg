@@ -1,302 +1,530 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
   <defs>
-    <!-- Background Gradient -->
+    <!-- Studio Obsidian Background -->
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#080911"/>
-      <stop offset="40%" stop-color="#0f1121"/>
-      <stop offset="80%" stop-color="#14172e"/>
-      <stop offset="100%" stop-color="#080911"/>
+      <stop offset="0%" stop-color="#080910"/>
+      <stop offset="50%" stop-color="#0E1120"/>
+      <stop offset="100%" stop-color="#090B14"/>
     </linearGradient>
 
-    <!-- Neon Glow Filters -->
-    <radialGradient id="purpleGlow" cx="20%" cy="30%" r="50%">
-      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.25"/>
-      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    <!-- Ambient Glows -->
+    <radialGradient id="sakuraGlow" cx="18%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#FF7EB3" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FF7EB3" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="cyanGlow" cx="80%" cy="60%" r="55%">
-      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    <radialGradient id="violetGlow" cx="55%" cy="18%" r="50%">
+      <stop offset="0%" stop-color="#8A7CFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#8A7CFF" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="pinkGlow" cx="50%" cy="50%" r="40%">
-      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#ec4899" stop-opacity="0"/>
+    <radialGradient id="cyanGlow" cx="84%" cy="68%" r="45%">
+      <stop offset="0%" stop-color="#58C4FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#58C4FF" stop-opacity="0"/>
     </radialGradient>
-
-    <!-- UI Gradients -->
-    <linearGradient id="glassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#8b5cf6" stop-opacity="0.4"/>
-      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.3"/>
+    <!-- Soft Luminous Wallpaper Backdrop Behind the Frosted Dock -->
+    <linearGradient id="dockBackdropGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF7EB3" stop-opacity="0.32"/>
+      <stop offset="38%" stop-color="#8A7CFF" stop-opacity="0.34"/>
+      <stop offset="72%" stop-color="#38BDF8" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.26"/>
     </linearGradient>
 
-    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1e2238" stop-opacity="0.75"/>
-      <stop offset="100%" stop-color="#0e101d" stop-opacity="0.9"/>
+    <!-- Brand & Glass Gradients -->
+    <linearGradient id="accentStripGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF7EB3"/>
+      <stop offset="50%" stop-color="#8A7CFF"/>
+      <stop offset="100%" stop-color="#58C4FF"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#F1F5FF"/>
+      <stop offset="100%" stop-color="#CAD7FF"/>
+    </linearGradient>
+    <linearGradient id="albumArtGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C3F1D"/>
+      <stop offset="55%" stop-color="#4B2511"/>
+      <stop offset="100%" stop-color="#221008"/>
+    </linearGradient>
+    <linearGradient id="frostedDockGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F1F5FB" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#DCE4F2" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="outerBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#8A7CFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#58C4FF" stop-opacity="0.22"/>
     </linearGradient>
 
-    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="60%" stop-color="#f1f5f9"/>
-      <stop offset="100%" stop-color="#c7d2fe"/>
-    </linearGradient>
+    <clipPath id="canvasClip">
+      <rect width="1200" height="420" rx="20"/>
+    </clipPath>
+    <clipPath id="albumClip">
+      <rect width="84" height="84" rx="14"/>
+    </clipPath>
+    <clipPath id="calClip">
+      <rect width="32" height="32" rx="8"/>
+    </clipPath>
 
-    <linearGradient id="brandTagGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ec4899"/>
-      <stop offset="50%" stop-color="#8b5cf6"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-
-    <linearGradient id="pinnHeadphone" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fb7185"/>
-      <stop offset="100%" stop-color="#e11d48"/>
-    </linearGradient>
-
-    <!-- Filters -->
-    <filter id="shadowLg" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.65"/>
+    <!-- Soft Realistic Shadows -->
+    <filter id="shadowNotch" x="-12%" y="-15%" width="124%" height="145%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.72"/>
     </filter>
-    <filter id="glowSubtle">
-      <feGaussianBlur stdDeviation="6" result="blur"/>
+    <filter id="shadowDock" x="-10%" y="-25%" width="120%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.48"/>
+    </filter>
+    <filter id="softBlur" x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="dotGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
       <feMerge>
-        <feMergeNode in="blur"/>
+        <feMergeNode in="b"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
   </defs>
 
-  <!-- Background Canvas -->
-  <rect width="1200" height="420" rx="20" fill="url(#bgGrad)"/>
-  <rect width="1200" height="420" rx="20" fill="url(#purpleGlow)"/>
-  <rect width="1200" height="420" rx="20" fill="url(#cyanGlow)"/>
-  <rect width="1200" height="420" rx="20" fill="url(#pinkGlow)"/>
-  
-  <!-- Outer Border -->
-  <rect x="1" y="1" width="1198" height="418" rx="20" fill="none" stroke="url(#glassBorder)" stroke-width="1.5" opacity="0.4"/>
+  <g clip-path="url(#canvasClip)">
+    <!-- Canvas Background -->
+    <rect width="1200" height="420" fill="url(#bgGrad)"/>
+    <rect width="1200" height="420" fill="url(#sakuraGlow)"/>
+    <rect width="1200" height="420" fill="url(#violetGlow)"/>
+    <rect width="1200" height="420" fill="url(#cyanGlow)"/>
 
-  <!-- Subtle grid lines -->
-  <path d="M 0 100 L 1200 100 M 0 200 L 1200 200 M 0 300 L 1200 300" stroke="#ffffff" stroke-width="1" opacity="0.03"/>
-  <path d="M 300 0 L 300 420 M 600 0 L 600 420 M 900 0 L 900 420" stroke="#ffffff" stroke-width="1" opacity="0.03"/>
+    <!-- Subtle Technical Grid -->
+    <path d="M 0 105 L 1200 105 M 0 210 L 1200 210 M 0 315 L 1200 315" stroke="#FFFFFF" stroke-width="1" opacity="0.03"/>
+    <path d="M 300 0 L 300 420 M 600 0 L 600 420 M 900 0 L 900 420" stroke="#FFFFFF" stroke-width="1" opacity="0.03"/>
 
-  <!-- ================= LEFT COLUMN: BRANDING & HEADLINE ================= -->
-  <g transform="translate(68, 62)">
-    <!-- Version Tag Pill -->
-    <g>
-      <rect x="0" y="0" width="280" height="28" rx="14" fill="#1e1b4b" stroke="url(#brandTagGrad)" stroke-width="1.2"/>
-      <circle cx="16" cy="14" r="4.5" fill="#38bdf8" filter="url(#glowSubtle)"/>
-      <text x="30" y="18" fill="#e0e7ff" font-family="Segoe UI, -apple-system, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2">PINN-NOTCH v2.2.0 · WIN 10 &amp; 11</text>
-    </g>
+    <!-- Top Signature Accent Line -->
+    <rect x="320" y="0" width="560" height="2.5" rx="1.25" fill="url(#accentStripGrad)" opacity="0.85"/>
 
-    <!-- Main Title -->
-    <text x="0" y="92" fill="url(#textGrad)" font-family="Segoe UI, -apple-system, sans-serif" font-size="52" font-weight="900" letter-spacing="1">Pinn-Notch</text>
-    
-    <!-- Subtitle / Tagline -->
-    <text x="0" y="128" fill="#94a3b8" font-family="Segoe UI, -apple-system, sans-serif" font-size="17" font-weight="500">
-      The Next-Gen Desktop Transformation Shell for Windows
-    </text>
-    <text x="0" y="152" fill="#cbd5e1" font-family="Segoe UI, -apple-system, sans-serif" font-size="15" font-weight="400">
-      Dynamic Island Notch · Fluid macOS Bottom Dock · Native TranslucentTB Sync
-    </text>
+    <!-- Outer Border -->
+    <rect x="0.75" y="0.75" width="1198.5" height="418.5" rx="20" fill="none" stroke="url(#outerBorderGrad)" stroke-width="1.5"/>
 
-    <!-- Highlights Badges / Feature Pills -->
-    <g transform="translate(0, 186)">
-      <!-- Pill 1: Mascot -->
-      <g transform="translate(0, 0)">
-        <rect width="138" height="34" rx="17" fill="#1b1d30" stroke="#333854" stroke-width="1"/>
-        <text x="18" y="22" fill="#f472b6" font-size="14">🐱</text>
-        <text x="42" y="22" fill="#f1f5f9" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" font-weight="600">Pinn Mascot</text>
-      </g>
+    <!-- ================= LEFT COLUMN: BRANDING & HIGHLIGHTS ================= -->
+    <g transform="translate(48, 56)">
+      <!-- Version Badge Pill -->
+      <rect x="0" y="0" width="258" height="28" rx="14" fill="#14172B" stroke="url(#accentStripGrad)" stroke-width="1.2"/>
+      <circle cx="16" cy="14" r="4" fill="#58C4FF" filter="url(#dotGlow)"/>
+      <text x="30" y="18" fill="#E2E8F0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" letter-spacing="1.1">PINN-NOTCH v2.2.2 · WIN 10 &amp; 11</text>
 
-      <!-- Pill 2: Dock -->
-      <g transform="translate(148, 0)">
-        <rect width="158" height="34" rx="17" fill="#1b1d30" stroke="#333854" stroke-width="1"/>
-        <text x="18" y="22" fill="#38bdf8" font-size="14">🌊</text>
-        <text x="42" y="22" fill="#f1f5f9" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" font-weight="600">macOS Dock</text>
-      </g>
+      <!-- Main Headline -->
+      <text x="0" y="92" fill="url(#titleGrad)" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.8">Pinn-Notch</text>
 
-      <!-- Pill 3: TranslucentTB -->
-      <g transform="translate(316, 0)">
-        <rect width="168" height="34" rx="17" fill="#1b1d30" stroke="#333854" stroke-width="1"/>
-        <text x="18" y="22" fill="#818cf8" font-size="14">🧊</text>
-        <text x="42" y="22" fill="#f1f5f9" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" font-weight="600">TranslucentTB</text>
-      </g>
-    </g>
+      <!-- Subtitle -->
+      <text x="2" y="128" fill="#94A3B8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="16.5" font-weight="600">Dynamic Shell &amp; Companion for Windows</text>
+      <text x="2" y="152" fill="#CBD5E1" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400">Interactive Notch · Frosted Floating Dock · Pinn the Cat</text>
 
-    <!-- Highlights Row 2 -->
-    <g transform="translate(0, 230)">
-      <!-- Pill 4: Telemetry -->
-      <g transform="translate(0, 0)">
-        <rect width="176" height="34" rx="17" fill="#1b1d30" stroke="#333854" stroke-width="1"/>
-        <text x="18" y="22" fill="#4ade80" font-size="14">⚡</text>
-        <text x="42" y="22" fill="#f1f5f9" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" font-weight="600">Rigid Telemetry</text>
-      </g>
-
-      <!-- Pill 5: Studio Mirror -->
-      <g transform="translate(186, 0)">
-        <rect width="160" height="34" rx="17" fill="#1b1d30" stroke="#333854" stroke-width="1"/>
-        <text x="18" y="22" fill="#fb923c" font-size="14">📷</text>
-        <text x="42" y="22" fill="#f1f5f9" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" font-weight="600">Webcam HUD</text>
-      </g>
-
-      <!-- Pill 6: Zero Cloud -->
-      <g transform="translate(356, 0)">
-        <rect width="154" height="34" rx="17" fill="#1b1d30" stroke="#333854" stroke-width="1"/>
-        <text x="18" y="22" fill="#a78bfa" font-size="14">🛡️</text>
-        <text x="42" y="22" fill="#f1f5f9" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" font-weight="600">100% Offline</text>
-      </g>
-    </g>
-  </g>
-
-  <!-- ================= RIGHT COLUMN: LIVE UI SHOWCASE ================= -->
-  <g transform="translate(630, 40)">
-    
-    <!-- Top Dynamic Island Window -->
-    <g filter="url(#shadowLg)">
-      <!-- Main Expanded Notch Island -->
-      <rect x="0" y="30" width="510" height="150" rx="36" fill="#090a12" stroke="#252940" stroke-width="2"/>
-      
-      <!-- Top edge specular gloss -->
-      <path d="M 40 32 L 470 32" stroke="#ffffff" stroke-width="1.2" opacity="0.18" stroke-linecap="round"/>
-
-      <!-- Pinn Peeking on Top of the Notch -->
-      <g transform="translate(255, 30)">
-        <!-- Headphone Band -->
-        <path d="M -32 -6 Q 0 -42 32 -6" fill="none" stroke="url(#brandTagGrad)" stroke-width="5" stroke-linecap="round"/>
-        <!-- Ears -->
-        <path d="M -26 -4 L -36 -32 L -14 -16 Z" fill="#fffcf8" stroke="#1e1b4b" stroke-width="2"/>
-        <path d="M -25 -6 L -32 -26 L -16 -15 Z" fill="#ffb6c1"/>
-        <path d="M 14 -16 L 36 -32 L 26 -4 Z" fill="#fffcf8" stroke="#1e1b4b" stroke-width="2"/>
-        <path d="M 16 -15 L 32 -26 L 25 -6 Z" fill="#ffb6c1"/>
-        <!-- Head -->
-        <ellipse cx="0" cy="0" rx="34" ry="25" fill="#fffcf8" stroke="#1e1b4b" stroke-width="2"/>
-        <!-- Blush -->
-        <ellipse cx="-20" cy="5" rx="5" ry="3.5" fill="#fb7185" opacity="0.75"/>
-        <ellipse cx="20" cy="5" rx="5" ry="3.5" fill="#fb7185" opacity="0.75"/>
-        <!-- Eyes -->
-        <ellipse cx="-12" cy="-2" rx="6" ry="8" fill="#1e1b4b"/>
-        <circle cx="-14" cy="-5" r="2.2" fill="#ffffff"/>
-        <ellipse cx="12" cy="-2" rx="6" ry="8" fill="#1e1b4b"/>
-        <circle cx="10" cy="-5" r="2.2" fill="#ffffff"/>
-        <!-- Nose & Mouth -->
-        <ellipse cx="0" cy="3" rx="2" ry="1.5" fill="#fb7185"/>
-        <path d="M -5 6 Q -2 9 0 7 Q 2 9 5 6" fill="none" stroke="#1e1b4b" stroke-width="1.6" stroke-linecap="round"/>
-        <!-- Headphone Cups -->
-        <rect x="-38" y="-10" width="10" height="20" rx="5" fill="url(#pinnHeadphone)"/>
-        <rect x="28" y="-10" width="10" height="20" rx="5" fill="url(#pinnHeadphone)"/>
-      </g>
-
-      <!-- Album Cover art (Square with music note) -->
-      <g transform="translate(24, 52)">
-        <rect width="106" height="106" rx="16" fill="#181824" stroke="#2c2d42" stroke-width="1.5"/>
-        <circle cx="53" cy="53" r="32" fill="#e11d48" opacity="0.2"/>
-        <path d="M 44 65 L 44 45 L 62 40 L 62 60 M 44 65 A 6 5 0 1 1 38 60 A 6 5 0 1 1 44 65 M 62 60 A 6 5 0 1 1 56 55 A 6 5 0 1 1 62 60" fill="none" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-
-      <!-- Media Details -->
-      <g transform="translate(148, 62)">
-        <text x="0" y="24" fill="#ffffff" font-family="Segoe UI, -apple-system, sans-serif" font-size="18" font-weight="700">Alexandra</text>
-        <text x="0" y="44" fill="#94a3b8" font-family="Segoe UI, -apple-system, sans-serif" font-size="13" font-weight="500">Reality Club · What Do You Really Know?</text>
-
-        <!-- Playback Progress Bar -->
-        <g transform="translate(0, 60)">
-          <rect width="210" height="5" rx="2.5" fill="#2d3148"/>
-          <rect width="84" height="5" rx="2.5" fill="#f43f5e"/>
-          <circle cx="84" cy="2.5" r="5" fill="#ffffff" filter="url(#glowSubtle)"/>
-          <text x="0" y="20" fill="#64748b" font-family="Segoe UI, -apple-system, sans-serif" font-size="10">0:47</text>
-          <text x="210" y="20" fill="#64748b" font-family="Segoe UI, -apple-system, sans-serif" font-size="10" text-anchor="end">3:59</text>
+      <!-- Vector Feature Pills Row 1 -->
+      <g transform="translate(0, 184)">
+        <!-- Pill 1: Pinn Mascot -->
+        <g transform="translate(0, 0)">
+          <rect width="134" height="34" rx="17" fill="#151829" stroke="#29304A" stroke-width="1"/>
+          <!-- Mini Cat Head Vector Icon -->
+          <g transform="translate(21, 18)">
+            <path d="M -5.5 -2 L -7 -7.5 L -2.5 -4 Z" fill="#FFFCF8"/>
+            <path d="M 2.5 -4 L 7 -7.5 L 5.5 -2 Z" fill="#FFFCF8"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="5" fill="#FFFCF8"/>
+            <circle cx="-2.3" cy="-0.5" r="1.1" fill="#231E2D"/>
+            <circle cx="2.3" cy="-0.5" r="1.1" fill="#231E2D"/>
+            <ellipse cx="0" cy="1.2" rx="0.9" ry="0.6" fill="#FF7EB3"/>
+          </g>
+          <text x="37" y="21.5" fill="#F1F5F9" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Pinn Mascot</text>
         </g>
 
-        <!-- Media Controls (Play, Prev, Next) -->
-        <g transform="translate(40, 88)">
-          <!-- Prev -->
-          <path d="M 2 12 L 10 6 L 10 18 Z M 10 12 L 18 6 L 18 18 Z" fill="#94a3b8"/>
-          <!-- Play/Pause -->
-          <circle cx="48" cy="12" r="14" fill="#ffffff" filter="url(#glowSubtle)"/>
-          <rect x="43" y="7" width="3.5" height="10" rx="1.5" fill="#0f172a"/>
-          <rect x="49" y="7" width="3.5" height="10" rx="1.5" fill="#0f172a"/>
+        <!-- Pill 2: Frosted Dock -->
+        <g transform="translate(144, 0)">
+          <rect width="138" height="34" rx="17" fill="#151829" stroke="#29304A" stroke-width="1"/>
+          <!-- Dock Icon -->
+          <g transform="translate(14, 11)">
+            <rect x="0" y="6" width="16" height="6" rx="3" fill="#58C4FF" opacity="0.35" stroke="#58C4FF" stroke-width="1.2"/>
+            <rect x="2.5" y="1" width="3" height="3" rx="0.8" fill="#F1F5F9"/>
+            <rect x="6.5" y="1" width="3" height="3" rx="0.8" fill="#58C4FF"/>
+            <rect x="10.5" y="1" width="3" height="3" rx="0.8" fill="#FF7EB3"/>
+          </g>
+          <text x="38" y="21.5" fill="#F1F5F9" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Frosted Dock</text>
+        </g>
+
+        <!-- Pill 3: Live Lyrics -->
+        <g transform="translate(292, 0)">
+          <rect width="124" height="34" rx="17" fill="#151829" stroke="#29304A" stroke-width="1"/>
+          <!-- Music Note Icon -->
+          <g transform="translate(15, 10)">
+            <path d="M 5 11 L 5 3 L 12 1.5 L 12 9.5" fill="none" stroke="#FF7EB3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="3.2" cy="11.2" r="2" fill="#FF7EB3"/>
+            <circle cx="10.2" cy="9.8" r="2" fill="#FF7EB3"/>
+          </g>
+          <text x="36" y="21.5" fill="#F1F5F9" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Live Lyrics</text>
+        </g>
+      </g>
+
+      <!-- Vector Feature Pills Row 2 -->
+      <g transform="translate(0, 228)">
+        <!-- Pill 4: Rigid Telemetry -->
+        <g transform="translate(0, 0)">
+          <rect width="152" height="34" rx="17" fill="#151829" stroke="#29304A" stroke-width="1"/>
+          <path d="M 22 9 L 16 18 L 20.5 18 L 19 25 L 25 16 L 20.5 16 Z" fill="#4ADE80"/>
+          <text x="35" y="21.5" fill="#F1F5F9" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Rigid Telemetry</text>
+        </g>
+
+        <!-- Pill 5: Webcam HUD -->
+        <g transform="translate(162, 0)">
+          <rect width="138" height="34" rx="17" fill="#151829" stroke="#29304A" stroke-width="1"/>
+          <g transform="translate(14, 11)">
+            <rect x="0" y="2" width="15" height="10" rx="2.5" fill="none" stroke="#FB923C" stroke-width="1.5"/>
+            <circle cx="7.5" cy="7" r="2.4" fill="none" stroke="#FB923C" stroke-width="1.4"/>
+            <path d="M 4.5 2 L 5.8 0.2 L 9.2 0.2 L 10.5 2" fill="none" stroke="#FB923C" stroke-width="1.3"/>
+          </g>
+          <text x="37" y="21.5" fill="#F1F5F9" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Webcam HUD</text>
+        </g>
+
+        <!-- Pill 6: 100% Offline -->
+        <g transform="translate(310, 0)">
+          <rect width="132" height="34" rx="17" fill="#151829" stroke="#29304A" stroke-width="1"/>
+          <path d="M 21 9.5 L 27 12 L 27 16.5 C 27 20.4 24.4 23.5 21 24.8 C 17.6 23.5 15 20.4 15 16.5 L 15 12 Z" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M 18.5 17 L 20.2 18.8 L 23.8 15.2" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="35" y="21.5" fill="#F1F5F9" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">100% Offline</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- ================= RIGHT COLUMN: AUTHENTIC PINN-NOTCH UI ================= -->
+
+    <!-- 1. EXPANDED NOTCH CAPSULE -->
+    <g filter="url(#shadowNotch)">
+      <!-- Main Notch Container -->
+      <rect x="576" y="62" width="552" height="174" rx="28" fill="#0D0E13" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.3"/>
+      <!-- Warm Album-Art Ambient Glow inside Left Side of Notch -->
+      <radialGradient id="notchAlbumAmbience" cx="18%" cy="62%" r="48%">
+        <stop offset="0%" stop-color="#D97736" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#D97736" stop-opacity="0"/>
+      </radialGradient>
+      <rect x="576" y="62" width="552" height="174" rx="28" fill="url(#notchAlbumAmbience)"/>
+      <!-- Subtle Top Specular Line -->
+      <path d="M 610 63.5 L 1094 63.5" stroke="#FFFFFF" stroke-width="1" opacity="0.16" stroke-linecap="round"/>
+
+      <!-- TOP BAR OF NOTCH: Left 6 Tab Icons + Right Status -->
+      <g transform="translate(598, 75)">
+        <!-- Tab 1: Home (Active Pill) -->
+        <rect x="0" y="0" width="24" height="20" rx="6" fill="#FFFFFF" fill-opacity="0.15"/>
+        <path d="M 7.5 10.5 L 12 6.5 L 16.5 10.5 M 9 9.8 L 9 14.2 L 15 14.2 L 15 9.8" fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Tab 2: Shelf / Tray -->
+        <g transform="translate(27, 0)" opacity="0.72">
+          <rect x="5.5" y="6.2" width="11" height="8" rx="1.6" fill="none" stroke="#CBD5E1" stroke-width="1.25"/>
+          <path d="M 6 9 L 9 9 L 9.8 10.5 L 12.2 10.5 L 13 9 L 16 9" fill="none" stroke="#CBD5E1" stroke-width="1.2"/>
+        </g>
+
+        <!-- Tab 3: Timer / Clock -->
+        <g transform="translate(52, 0)" opacity="0.72">
+          <circle cx="11" cy="10.2" r="5" fill="none" stroke="#CBD5E1" stroke-width="1.25"/>
+          <path d="M 11 7.6 L 11 10.3 L 13 11.4" fill="none" stroke="#CBD5E1" stroke-width="1.25" stroke-linecap="round"/>
+        </g>
+
+        <!-- Tab 4: Audio / Volume -->
+        <g transform="translate(77, 0)" opacity="0.72">
+          <path d="M 6 9 L 8.5 9 L 11.5 6.4 L 11.5 14 L 8.5 11.4 L 6 11.4 Z" fill="#CBD5E1"/>
+          <path d="M 13.8 8.2 Q 15.6 10.2 13.8 12.2" fill="none" stroke="#CBD5E1" stroke-width="1.25" stroke-linecap="round"/>
+        </g>
+
+        <!-- Tab 5: Camera / Mirror -->
+        <g transform="translate(102, 0)" opacity="0.72">
+          <rect x="5" y="7" width="12" height="7.5" rx="1.8" fill="none" stroke="#CBD5E1" stroke-width="1.25"/>
+          <circle cx="11" cy="10.7" r="1.9" fill="none" stroke="#CBD5E1" stroke-width="1.2"/>
+        </g>
+
+        <!-- Tab 6: Settings -->
+        <g transform="translate(127, 0)" opacity="0.72">
+          <line x1="6" y1="7.5" x2="16" y2="7.5" stroke="#CBD5E1" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="9.5" cy="7.5" r="1.4" fill="#CBD5E1"/>
+          <line x1="6" y1="10.8" x2="16" y2="10.8" stroke="#CBD5E1" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="13.2" cy="10.8" r="1.4" fill="#CBD5E1"/>
+          <line x1="6" y1="14.1" x2="16" y2="14.1" stroke="#CBD5E1" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="8.8" cy="14.1" r="1.4" fill="#CBD5E1"/>
+        </g>
+      </g>
+
+      <!-- TOP BAR RIGHT: 100% + Fused Green Charging Battery + Earbuds Status -->
+      <g transform="translate(1012, 77)">
+        <text x="0" y="13" fill="#E5E7EB" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="700">100%</text>
+        <!-- Fused Apple Charging Battery -->
+        <rect x="33" y="3" width="23" height="12" rx="3.2" fill="#30D158"/>
+        <path d="M 56.5 6.8 L 58 6.8 Q 59 6.8 59 7.8 L 59 10.2 Q 59 11.2 58 11.2 L 56.5 11.2 Z" fill="#30D158"/>
+        <path d="M 45.2 4.8 L 42 9.4 L 44.5 9.4 L 43.6 13.2 L 47.2 8.4 L 44.7 8.4 Z" fill="#0B1F10"/>
+        <!-- Mini Headphone Status Pill -->
+        <circle cx="74" cy="9" r="9" fill="#1F2333" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+        <path d="M 70 10 C 70 6.5 78 6.5 78 10" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-linecap="round"/>
+        <rect x="69.2" y="9.5" width="2" height="3.2" rx="1" fill="#CBD5E1"/>
+        <rect x="76.8" y="9.5" width="2" height="3.2" rx="1" fill="#CBD5E1"/>
+      </g>
+
+      <!-- MAIN EXPANDED CONTENT AREA -->
+      <!-- Album Cover Art (Warm Indie Art: Ini Abadi - Perunggu) -->
+      <g transform="translate(598, 112)">
+        <g clip-path="url(#albumClip)">
+          <rect width="84" height="84" fill="url(#albumArtGrad)"/>
+          <!-- Stylized Warm Pendant Lamp & Atmospheric Indie Table Composition -->
+          <ellipse cx="42" cy="18" rx="36" ry="26" fill="#F59E0B" opacity="0.18"/>
+          <path d="M 38 0 L 38 14" stroke="#E7C9A9" stroke-width="1.5" opacity="0.7"/>
+          <path d="M 30 14 L 46 14 L 50 22 L 26 22 Z" fill="#D9B382" opacity="0.85"/>
+          <ellipse cx="38" cy="24" rx="16" ry="6" fill="#FDE68A" opacity="0.45"/>
+          <!-- Three Silhouetted Figures at Warm Table -->
+          <circle cx="20" cy="48" r="6" fill="#1F120D"/>
+          <path d="M 10 66 Q 20 53 30 66 Z" fill="#2A1710"/>
+          <circle cx="42" cy="44" r="6.5" fill="#180D09"/>
+          <path d="M 31 66 Q 42 51 53 66 Z" fill="#24140E"/>
+          <circle cx="64" cy="47" r="6" fill="#1F120D"/>
+          <path d="M 54 66 Q 64 53 74 66 Z" fill="#2A1710"/>
+          <!-- Warm Table Ledge -->
+          <ellipse cx="42" cy="74" rx="40" ry="12" fill="#92400E" opacity="0.85"/>
+          <ellipse cx="42" cy="70" rx="36" ry="7" fill="#B45309" opacity="0.7"/>
+        </g>
+        <rect width="84" height="84" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"/>
+      </g>
+
+      <!-- Center Music Track & Controls -->
+      <g transform="translate(700, 116)">
+        <text x="0" y="14" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="14.5" font-weight="700">Ini Abadi</text>
+        <text x="0" y="32" fill="#9CA3AF" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="500">Perunggu</text>
+
+        <!-- Progress Bar (Warm Amber Fill) -->
+        <g transform="translate(0, 44)">
+          <rect width="206" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.16"/>
+          <rect width="102" height="4" rx="2" fill="#E5A95C"/>
+          <text x="0" y="16" fill="#9CA3AF" font-family="'Segoe UI', sans-serif" font-size="9.5" font-weight="600">1:57</text>
+          <text x="206" y="16" fill="#9CA3AF" font-family="'Segoe UI', sans-serif" font-size="9.5" font-weight="600" text-anchor="end">3:52</text>
+        </g>
+
+        <!-- Transport + Lyrics + Volume Row -->
+        <g transform="translate(0, 74)">
+          <!-- Previous -->
+          <path d="M 4 7 L 11 2 L 11 12 Z M 11 7 L 18 2 L 18 12 Z" fill="#E5E7EB"/>
+          <!-- Pause -->
+          <rect x="33" y="1" width="3.5" height="12" rx="1.4" fill="#FFFFFF"/>
+          <rect x="39.5" y="1" width="3.5" height="12" rx="1.4" fill="#FFFFFF"/>
           <!-- Next -->
-          <path d="M 86 12 L 78 6 L 78 18 Z M 78 12 L 70 6 L 70 18 Z" fill="#94a3b8"/>
+          <path d="M 60 7 L 53 2 L 53 12 Z M 67 7 L 60 2 L 60 12 Z" fill="#E5E7EB"/>
+
+          <!-- Lyrics Icon -->
+          <g transform="translate(88, 1)" opacity="0.82">
+            <path d="M 0 2 Q 0 0 2 0 L 10 0 Q 12 0 12 2 L 12 7.5 Q 12 9.5 10 9.5 L 5 9.5 L 2 12 L 2 9.5 Q 0 9.5 0 7.5 Z" fill="none" stroke="#CBD5E1" stroke-width="1.2"/>
+            <line x1="3" y1="3.5" x2="9" y2="3.5" stroke="#CBD5E1" stroke-width="1.1" stroke-linecap="round"/>
+            <line x1="3" y1="6.2" x2="7.5" y2="6.2" stroke="#CBD5E1" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+
+          <!-- Speaker & Compact Volume Slider -->
+          <g transform="translate(114, 1)">
+            <path d="M 1 4.5 L 3.8 4.5 L 7 2 L 7 10.5 L 3.8 8 L 1 8 Z" fill="#CBD5E1"/>
+            <path d="M 9.2 4 Q 11 6.2 9.2 8.5" fill="none" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round"/>
+            <rect x="16" y="4.8" width="44" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.18"/>
+            <rect x="16" y="4.8" width="28" height="3" rx="1.5" fill="#E5E7EB"/>
+            <circle cx="44" cy="6.3" r="3.4" fill="#FFFFFF"/>
+          </g>
         </g>
       </g>
 
-      <!-- Dynamic Top Icons (Battery, Speed, Volume) -->
-      <g transform="translate(380, 56)">
-        <!-- Battery 100% -->
-        <rect x="0" y="0" width="36" height="18" rx="4" fill="none" stroke="#22c55e" stroke-width="2"/>
-        <rect x="3" y="3" width="30" height="12" rx="2" fill="#22c55e"/>
-        <path d="M 37 5 Q 39 5 39 7 L 39 11 Q 39 13 37 13" stroke="#22c55e" stroke-width="2" fill="none"/>
-        <path d="M 19 4 L 14 10 L 18 10 L 16 14 L 22 8 L 18 8 Z" fill="#ffffff"/>
-        <text x="46" y="14" fill="#22c55e" font-family="Segoe UI, -apple-system, sans-serif" font-size="12" font-weight="700">100%</text>
+      <!-- Right Calendar Month + Analog Clock Dial -->
+      <g transform="translate(946, 120)">
+        <text x="0" y="46" fill="#F1F5F9" font-family="'Segoe UI', sans-serif" font-size="13.5" font-weight="700">Nov</text>
 
-        <!-- Volume Icon -->
-        <g transform="translate(0, 30)">
-          <path d="M 4 8 L 8 8 L 13 4 L 13 16 L 8 12 L 4 12 Z" fill="#94a3b8"/>
-          <path d="M 16 6 Q 19 10 16 14 M 19 3 Q 24 10 19 17" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
-          <text x="30" y="14" fill="#94a3b8" font-family="Segoe UI, -apple-system, sans-serif" font-size="11" font-weight="600">36%</text>
+        <!-- Circular Analog Clock -->
+        <g transform="translate(98, 42)">
+          <circle cx="0" cy="0" r="36" fill="#141620" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.2"/>
+          <!-- 12 Hour Tick Marks -->
+          <line x1="0" y1="-32" x2="0" y2="-28" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="16" y1="-27.7" x2="14" y2="-24.2" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="27.7" y1="-16" x2="24.2" y2="-14" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="32" y1="0" x2="28" y2="0" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="27.7" y1="16" x2="24.2" y2="14" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="16" y1="27.7" x2="14" y2="24.2" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="0" y1="32" x2="0" y2="28" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="-16" y1="27.7" x2="-14" y2="24.2" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="-27.7" y1="16" x2="-24.2" y2="14" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="-32" y1="0" x2="-28" y2="0" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="-27.7" y1="-16" x2="-24.2" y2="-14" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="-16" y1="-27.7" x2="-14" y2="-24.2" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- Clock Hands (~15:44 / 10:12 style) -->
+          <line x1="0" y1="0" x2="15" y2="6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="0" y1="0" x2="20" y2="-16" stroke="#E2E8F0" stroke-width="1.7" stroke-linecap="round"/>
+          <line x1="4" y1="5" x2="-21" y2="-14" stroke="#FF453A" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="2.4" fill="#FF453A"/>
         </g>
+      </g>
 
-        <!-- Network Speed -->
-        <g transform="translate(0, 58)">
-          <path d="M 8 2 L 8 14 M 4 10 L 8 14 L 12 10" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="18" y="12" fill="#38bdf8" font-family="Segoe UI, -apple-system, sans-serif" font-size="11" font-weight="700">48 MB/s</text>
-        </g>
+      <!-- EXACT PINN THE CAT MASCOT (1:1 Port of Controls/PinnMascot.cs, scaled 1.38x, paws resting at y=62.3) -->
+      <g transform="translate(912, 43) scale(1.38)">
+        <!-- 1. Left & Right Ears -->
+        <path d="M -15 -7 L -20 -20 L -8 -13 Z" fill="#FFFCF8" stroke="#322D3C" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M -14 -8 L -18 -17 L -9 -12 Z" fill="#FFB6C1"/>
+        <path d="M 8 -13 L 20 -20 L 15 -7 Z" fill="#FFFCF8" stroke="#322D3C" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M 9 -12 L 18 -17 L 14 -8 Z" fill="#FFB6C1"/>
+
+        <!-- 2. Chubby Head -->
+        <ellipse cx="0" cy="0" rx="20" ry="15" fill="#FFFCF8" stroke="#322D3C" stroke-width="1.2"/>
+
+        <!-- 3. Cheek Blush -->
+        <ellipse cx="-13" cy="3.5" rx="3.5" ry="2.2" fill="#FFA0B4" opacity="0.63"/>
+        <ellipse cx="13" cy="3.5" rx="3.5" ry="2.2" fill="#FFA0B4" opacity="0.63"/>
+
+        <!-- 4. Whiskers -->
+        <line x1="-17" y1="0.5" x2="-24" y2="-1.5" stroke="#464150" stroke-opacity="0.63" stroke-width="0.9" stroke-linecap="round"/>
+        <line x1="-17" y1="3.5" x2="-25" y2="4.5" stroke="#464150" stroke-opacity="0.63" stroke-width="0.9" stroke-linecap="round"/>
+        <line x1="17" y1="0.5" x2="24" y2="-1.5" stroke="#464150" stroke-opacity="0.63" stroke-width="0.9" stroke-linecap="round"/>
+        <line x1="17" y1="3.5" x2="25" y2="4.5" stroke="#464150" stroke-opacity="0.63" stroke-width="0.9" stroke-linecap="round"/>
+
+        <!-- 5. Eyes & Gloss Specular Highlights -->
+        <ellipse cx="-7.5" cy="-1.5" rx="3.6" ry="4.4" fill="#231E2D"/>
+        <circle cx="-6.5" cy="-2.7" r="1.4" fill="#FFFFFF"/>
+        <circle cx="-8.4" cy="-0.2" r="0.7" fill="#FFFFFF"/>
+
+        <ellipse cx="7.5" cy="-1.5" rx="3.6" ry="4.4" fill="#231E2D"/>
+        <circle cx="8.5" cy="-2.7" r="1.4" fill="#FFFFFF"/>
+        <circle cx="6.6" cy="-0.2" r="0.7" fill="#FFFFFF"/>
+
+        <!-- 6. Nose & 'ω' Mouth -->
+        <ellipse cx="0" cy="2.2" rx="1.5" ry="1.1" fill="#FF8CA0"/>
+        <path d="M 0 3.2 C -1.5 5.2 -3.5 4.7 -4.0 3.4" fill="none" stroke="#322D3C" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M 0 3.2 C 1.5 5.2 3.5 4.7 4.0 3.4" fill="none" stroke="#322D3C" stroke-width="1.2" stroke-linecap="round"/>
+
+        <!-- 7. Paws (Resting on Top Notch Rim) -->
+        <ellipse cx="-9" cy="14" rx="3.8" ry="2.6" fill="#FFFCF8" stroke="#322D3C" stroke-width="1.2"/>
+        <ellipse cx="9" cy="14" rx="3.8" ry="2.6" fill="#FFFCF8" stroke="#322D3C" stroke-width="1.2"/>
+
+        <!-- 8. Mini Headphones & Floating Music Note -->
+        <path d="M -19 -3 C -16 -23 16 -23 19 -3" fill="none" stroke="#F06496" stroke-width="2.0" stroke-linecap="round"/>
+        <rect x="-23" y="-6" width="5" height="10" rx="2.5" fill="#F06496" stroke="#322D3C" stroke-width="1.2"/>
+        <rect x="18" y="-6" width="5" height="10" rx="2.5" fill="#F06496" stroke="#322D3C" stroke-width="1.2"/>
+        <ellipse cx="22" cy="-14" rx="2.2" ry="1.8" fill="#FFA0C8"/>
+        <line x1="23.8" y1="-14" x2="23.8" y2="-20" stroke="#FFA0C8" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="23.8" y1="-20" x2="26.5" y2="-18" stroke="#FFA0C8" stroke-width="1.2" stroke-linecap="round"/>
       </g>
     </g>
 
-    <!-- Bottom Floating Dock Window -->
-    <g transform="translate(15, 230)" filter="url(#shadowLg)">
-      <!-- Dock Pill Container -->
-      <rect x="0" y="0" width="480" height="74" rx="37" fill="#141829" fill-opacity="0.9" stroke="#333b5c" stroke-width="2"/>
-      <path d="M 30 2 L 450 2" stroke="#ffffff" stroke-width="1.2" opacity="0.25" stroke-linecap="round"/>
+    <!-- 2. AUTHENTIC FROSTED TRANSLUCENT FLOATING DOCK -->
+    <!-- Soft Pastel Aurora Streak Behind Dock to Showcase Real Frosted Translucency -->
+    <ellipse cx="856" cy="310" rx="292" ry="30" fill="url(#dockBackdropGlow)" filter="url(#softBlur)"/>
 
-      <!-- Dock Icons -->
-      <!-- App 1: Launcher -->
-      <g transform="translate(20, 14)">
-        <rect width="46" height="46" rx="14" fill="#475569"/>
-        <circle cx="17" cy="17" r="3.5" fill="#ffffff"/>
-        <circle cx="29" cy="17" r="3.5" fill="#ffffff"/>
-        <circle cx="17" cy="29" r="3.5" fill="#ffffff"/>
-        <circle cx="29" cy="29" r="3.5" fill="#ffffff"/>
+    <g filter="url(#shadowDock)">
+      <!-- Single Clean Rounded Frosted Glass Pill (No Double Border) -->
+      <rect x="548" y="278" width="616" height="64" rx="32" fill="url(#frostedDockGrad)" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.2"/>
+
+      <!-- App Launcher Tile -->
+      <g transform="translate(566, 294)">
+        <rect width="32" height="32" rx="8.5" fill="#6B6D7A"/>
+        <rect x="8.5" y="8.5" width="6" height="6" rx="1.6" fill="#FFFFFF"/>
+        <rect x="17.5" y="8.5" width="6" height="6" rx="1.6" fill="#FFFFFF"/>
+        <rect x="8.5" y="17.5" width="6" height="6" rx="1.6" fill="#FFFFFF"/>
+        <rect x="17.5" y="17.5" width="6" height="6" rx="1.6" fill="#FFFFFF"/>
       </g>
 
-      <!-- App 2: Notes -->
-      <g transform="translate(76, 14)">
-        <rect width="46" height="46" rx="14" fill="#eab308"/>
-        <line x1="12" y1="16" x2="34" y2="16" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-        <line x1="12" y1="24" x2="34" y2="24" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-        <line x1="12" y1="32" x2="26" y2="32" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      <!-- Divider -->
+      <line x1="605" y1="295" x2="605" y2="325" stroke="#1E293B" stroke-opacity="0.18" stroke-width="1"/>
+
+      <!-- 1. File Explorer -->
+      <g transform="translate(613, 294)">
+        <rect width="32" height="32" rx="8.5" fill="#F59E0B"/>
+        <rect x="7" y="9" width="18" height="14" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+        <line x1="7" y1="13" x2="25" y2="13" stroke="#FFFFFF" stroke-width="1.6"/>
       </g>
 
-      <!-- App 3: Safari / Browser -->
-      <g transform="translate(132, 14)">
-        <rect width="46" height="46" rx="14" fill="#3b82f6"/>
-        <circle cx="23" cy="23" r="14" fill="none" stroke="#ffffff" stroke-width="2.5"/>
-        <polygon points="23,12 26,20 34,23 26,26 23,34 20,26 12,23 20,20" fill="#ffffff"/>
+      <!-- 2. Browser -->
+      <g transform="translate(650, 294)">
+        <rect width="32" height="32" rx="8.5" fill="#2563EB"/>
+        <circle cx="16" cy="16" r="8.5" fill="none" stroke="#FFFFFF" stroke-width="1.7"/>
+        <line x1="7.5" y1="16" x2="24.5" y2="16" stroke="#FFFFFF" stroke-width="1.5"/>
       </g>
 
-      <!-- App 4: Chat (Magnified / Center) -->
-      <g transform="translate(186, 8)">
-        <rect width="56" height="56" rx="17" fill="#22c55e" filter="url(#glowSubtle)"/>
-        <path d="M 18 20 Q 28 14 38 20 Q 42 28 36 34 L 38 40 L 32 37 Q 24 40 18 34 Q 14 26 18 20 Z" fill="#ffffff"/>
-        <circle cx="28" cy="62" r="2.5" fill="#ffffff"/>
+      <!-- 3. Messages / Chat -->
+      <g transform="translate(687, 294)">
+        <rect width="32" height="32" rx="8.5" fill="#22C55E"/>
+        <path d="M 9 14.5 C 9 10.8 12.2 8.5 16 8.5 C 19.8 8.5 23 10.8 23 14.5 C 23 18.2 19.8 20.5 16 20.5 C 14.9 20.5 13.9 20.3 13 19.9 L 9.5 22 L 10.4 18.6 C 9.5 17.5 9 16.1 9 14.5 Z" fill="#FFFFFF"/>
       </g>
 
-      <!-- App 5: Music -->
-      <g transform="translate(252, 14)">
-        <rect width="46" height="46" rx="14" fill="#ec4899"/>
-        <path d="M 18 32 L 18 18 L 30 15 L 30 28 M 18 32 A 4 3 0 1 1 14 29 A 4 3 0 1 1 18 32 M 30 28 A 4 3 0 1 1 26 25 A 4 3 0 1 1 30 28" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 4. Music (Active Magnified + Dot Below) -->
+      <g transform="translate(723, 293)">
+        <rect width="34" height="34" rx="9" fill="#A855F7"/>
+        <path d="M 13 23 L 13 12 L 22 10 L 22 20.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="11" cy="23.2" r="2.2" fill="#FFFFFF"/>
+        <circle cx="20" cy="21" r="2.2" fill="#FFFFFF"/>
+        <circle cx="17" cy="39" r="2" fill="#1E293B" opacity="0.65"/>
       </g>
 
-      <!-- App 6: Terminal -->
-      <g transform="translate(308, 14)">
-        <rect width="46" height="46" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-        <path d="M 14 18 L 22 23 L 14 28 M 24 28 L 32 28" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 5. Notes -->
+      <g transform="translate(762, 294)">
+        <rect width="32" height="32" rx="8.5" fill="#EAB308"/>
+        <line x1="9" y1="11.5" x2="23" y2="11.5" stroke="#422006" stroke-width="2" stroke-linecap="round"/>
+        <line x1="9" y1="16" x2="23" y2="16" stroke="#422006" stroke-width="2" stroke-linecap="round"/>
+        <line x1="9" y1="20.5" x2="23" y2="20.5" stroke="#422006" stroke-width="2" stroke-linecap="round"/>
       </g>
 
-      <!-- Dock Telemetry Module (Rigid) -->
-      <g transform="translate(366, 15)">
-        <rect width="98" height="44" rx="12" fill="#0c0e18" stroke="#252a3f" stroke-width="1.5"/>
-        <text x="49" y="19" fill="#38bdf8" font-family="Segoe UI, -apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">↓ 31 KB/s</text>
-        <text x="49" y="34" fill="#22c55e" font-family="Segoe UI, -apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">⚡ 96%</text>
+      <!-- 6. Calendar (NOV 29) -->
+      <g transform="translate(799, 294)">
+        <g clip-path="url(#calClip)">
+          <rect width="32" height="32" fill="#FFFFFF"/>
+          <rect width="32" height="10" fill="#EF4444"/>
+        </g>
+        <text x="16" y="7.5" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="6.2" font-weight="800" text-anchor="middle">NOV</text>
+        <text x="16" y="25.5" fill="#0F172A" font-family="'Segoe UI', sans-serif" font-size="13.5" font-weight="800" text-anchor="middle">29</text>
+      </g>
+
+      <!-- 7. Settings -->
+      <g transform="translate(836, 294)">
+        <rect width="32" height="32" rx="8.5" fill="#475569"/>
+        <circle cx="16" cy="16" r="4.5" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+        <circle cx="16" cy="9" r="1.2" fill="#FFFFFF"/>
+        <circle cx="16" cy="23" r="1.2" fill="#FFFFFF"/>
+        <circle cx="9" cy="16" r="1.2" fill="#FFFFFF"/>
+        <circle cx="23" cy="16" r="1.2" fill="#FFFFFF"/>
+        <circle cx="11" cy="11" r="1.2" fill="#FFFFFF"/>
+        <circle cx="21" cy="21" r="1.2" fill="#FFFFFF"/>
+        <circle cx="21" cy="11" r="1.2" fill="#FFFFFF"/>
+        <circle cx="11" cy="21" r="1.2" fill="#FFFFFF"/>
+      </g>
+
+      <!-- 8. Terminal / IDE Active Tile -->
+      <g transform="translate(873, 294)">
+        <rect width="32" height="32" rx="8.5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.8"/>
+        <rect x="5" y="7" width="22" height="18" rx="4" fill="#1E293B"/>
+        <path d="M 9.5 13 L 13 16 L 9.5 19 M 15 19 L 20 19" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- Divider -->
+      <line x1="912" y1="295" x2="912" y2="325" stroke="#1E293B" stroke-opacity="0.18" stroke-width="1"/>
+
+      <!-- SYSTEM TRAY & RIGID TELEMETRY (Dark Slate Ink on Frosted Glass) -->
+      <!-- Tray Chevron ^ -->
+      <path d="M 920 312 L 924 307.5 L 928 312" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Network Speed: ↓ 48 KB/s -->
+      <g transform="translate(936, 304)">
+        <path d="M 3 1 L 3 9.5 M 0.5 7 L 3 9.5 L 5.5 7" fill="none" stroke="#0284C7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="10" y="9" fill="#0F172A" font-family="'Segoe UI', sans-serif" font-size="9.8" font-weight="700">48 KB/s</text>
+      </g>
+
+      <!-- Battery 100% -->
+      <g transform="translate(996, 304.5)">
+        <rect x="0" y="0.5" width="17" height="9.5" rx="2.4" fill="#16A34A"/>
+        <rect x="17.5" y="3.2" width="1.8" height="4" rx="0.8" fill="#16A34A"/>
+        <path d="M 9 2 L 6.8 5.4 L 8.6 5.4 L 7.9 8.5 L 10.6 4.8 L 8.8 4.8 Z" fill="#FFFFFF"/>
+        <text x="23" y="8.5" fill="#0F172A" font-family="'Segoe UI', sans-serif" font-size="9.8" font-weight="700">100%</text>
+      </g>
+
+      <!-- Divider -->
+      <line x1="1051" y1="300" x2="1051" y2="320" stroke="#1E293B" stroke-opacity="0.16" stroke-width="1"/>
+
+      <!-- Volume 44% -->
+      <g transform="translate(1058, 304.5)">
+        <path d="M 0 3.5 L 2.2 3.5 L 5 1.2 L 5 8.8 L 2.2 6.5 L 0 6.5 Z" fill="#334155"/>
+        <path d="M 6.8 2.8 Q 8.4 5 6.8 7.2" fill="none" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/>
+        <text x="12" y="8.5" fill="#0F172A" font-family="'Segoe UI', sans-serif" font-size="9.8" font-weight="700">44%</text>
+      </g>
+
+      <!-- Divider -->
+      <line x1="1098" y1="300" x2="1098" y2="320" stroke="#1E293B" stroke-opacity="0.16" stroke-width="1"/>
+
+      <!-- Stacked Clock & Date -->
+      <g transform="translate(1128, 307)">
+        <text x="0" y="0" fill="#0F172A" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="800" text-anchor="middle">15:44</text>
+        <text x="0" y="12" fill="#475569" font-family="'Segoe UI', sans-serif" font-size="8.2" font-weight="600" text-anchor="middle">29/11/2026</text>
       </g>
     </g>
   </g>
