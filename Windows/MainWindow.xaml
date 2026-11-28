@@ -359,7 +359,7 @@
 
         <tb:TaskbarIcon x:Name="TrayIcon"
                         Visibility="Collapsed"
-                        ToolTipText="V-Notch"
+                        ToolTipText="Pinn-Notch"
                         MenuActivation="RightClick">
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu Style="{StaticResource TrayContextMenuStyle}"

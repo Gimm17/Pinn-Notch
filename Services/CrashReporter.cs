@@ -122,7 +122,7 @@ public static partial class CrashReporter
         var sb = new StringBuilder();
 
         sb.AppendLine(new string('=', 80));
-        sb.AppendLine($"V-NOTCH CRASH REPORT - {nowUtc:yyyy-MM-dd HH:mm:ss.fff} UTC ({nowLocal:yyyy-MM-dd HH:mm:ss.fff zzz})");
+        sb.AppendLine($"PINN-NOTCH CRASH REPORT - {nowUtc:yyyy-MM-dd HH:mm:ss.fff} UTC ({nowLocal:yyyy-MM-dd HH:mm:ss.fff zzz})");
         sb.AppendLine(new string('=', 80));
 
         // Application info
@@ -131,8 +131,8 @@ public static partial class CrashReporter
                           ?? assembly.GetName().Version?.ToString()
                           ?? "Unknown";
 
-        sb.AppendLine($"Application   : V-Notch v{versionAttr}");
-        sb.AppendLine($"Process       : PID {Environment.ProcessId} ({Path.GetFileName(Environment.ProcessPath ?? "V-Notch.exe")})");
+        sb.AppendLine($"Application   : Pinn-Notch v{versionAttr}");
+        sb.AppendLine($"Process       : PID {Environment.ProcessId} ({Path.GetFileName(Environment.ProcessPath ?? "Pinn-Notch.exe")})");
         sb.AppendLine($"Uptime        : {FormatDuration(nowUtc - _processStartTime)}");
 
         // Environment & OS info

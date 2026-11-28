@@ -1082,11 +1082,11 @@ public partial class SettingsWindow
 
             {
 
-                Filter = "V-Notch Settings (*.vns)|*.vns|All Files (*.*)|*.*",
+                Filter = "Pinn-Notch Settings (*.vns)|*.vns|All Files (*.*)|*.*",
 
                 DefaultExt = ".vns",
 
-                FileName = $"VNotch-Settings-{DateTime.Now:yyyyMMdd-HHmmss}.vns",
+                FileName = $"PinnNotch-Settings-{DateTime.Now:yyyyMMdd-HHmmss}.vns",
 
                 Title = Loc.Get("settings.exportSettings")
 
@@ -1172,7 +1172,7 @@ public partial class SettingsWindow
 
             {
 
-                Filter = "V-Notch Settings (*.vns;*.json)|*.vns;*.json|V-Notch Settings (*.vns)|*.vns|JSON Files (*.json)|*.json|All Files (*.*)|*.*",
+                Filter = "Pinn-Notch Settings (*.vns;*.json)|*.vns;*.json|Pinn-Notch Settings (*.vns)|*.vns|JSON Files (*.json)|*.json|All Files (*.*)|*.*",
 
                 DefaultExt = ".vns",
 

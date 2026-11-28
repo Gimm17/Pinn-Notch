@@ -118,15 +118,15 @@ public sealed partial class AppFileCleanupService : IDisposable, IAsyncDisposabl
         var day = TimeSpan.FromDays(1);
         var policies = new List<Policy>
         {
-            new(Path.Combine(temp, "V-Notch"), true, IsGuidName, TimeSpan.FromDays(7), 256L * 1024 * 1024, day),
-            new(Path.Combine(local, "V-Notch", "SpotifyWebView2"), true, IsGuidName, TimeSpan.FromDays(3), 256L * 1024 * 1024, day),
-            new(Path.Combine(local, "V-Notch", "Clipboard", "staging"), true, IsGuidName, TimeSpan.FromDays(3), 256L * 1024 * 1024, day),
-            new(Path.Combine(local, "V-Notch", "Clipboard", "exports", "public"), true, IsGuidName, TimeSpan.FromDays(3), 256L * 1024 * 1024, day),
-            new(Path.Combine(roaming, "V-Notch"), false,
+            new(Path.Combine(temp, AppPaths.DirectoryName), true, IsGuidName, TimeSpan.FromDays(7), 256L * 1024 * 1024, day),
+            new(Path.Combine(local, AppPaths.DirectoryName, "SpotifyWebView2"), true, IsGuidName, TimeSpan.FromDays(3), 256L * 1024 * 1024, day),
+            new(Path.Combine(local, AppPaths.DirectoryName, "Clipboard", "staging"), true, IsGuidName, TimeSpan.FromDays(3), 256L * 1024 * 1024, day),
+            new(Path.Combine(local, AppPaths.DirectoryName, "Clipboard", "exports", "public"), true, IsGuidName, TimeSpan.FromDays(3), 256L * 1024 * 1024, day),
+            new(Path.Combine(roaming, AppPaths.DirectoryName), false,
                 name => IsAtomicTemporary(name, "settings.json") || IsAtomicTemporary(name, "spotlight-usage.json") ||
                         name == "spotlight-usage.preferences.json.tmp", day),
         };
-        foreach (string appRoot in new[] { Path.Combine(local, AppPaths.DirectoryName), Path.Combine(local, AppPaths.LegacyDirectoryName) })
+        foreach (string appRoot in new[] { Path.Combine(local, AppPaths.DirectoryName) })
         {
             policies.Add(new(appRoot, false, name => name == "spotlight-chats.enc.tmp", day));
             foreach (var profile in TranslationModelCatalog.All)

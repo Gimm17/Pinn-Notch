@@ -21,7 +21,7 @@
         FontWeight="Bold"
         PreviewKeyDown="Window_PreviewKeyDown"
         Deactivated="Window_Deactivated"
-        AutomationProperties.Name="V-Notch Spotlight">
+        AutomationProperties.Name="Pinn-Notch Spotlight">
     <Window.Resources>
         <fonts:AppFont x:Key="SFProDisplay" Fallbacks="Segoe UI, Arial" />
         <fonts:AppFont x:Key="SFProText" Fallbacks="Segoe UI, Arial" />

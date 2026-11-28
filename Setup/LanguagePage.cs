@@ -76,14 +76,15 @@ public class LanguagePage : UserControl, ISetupAnimatedPage
     }
 
     // Palette
-    private static readonly SolidColorBrush BrushCardBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 20, 20, 24)));
-    private static readonly SolidColorBrush BrushCardBorder = Freeze(new SolidColorBrush(Color.FromArgb(36, 255, 255, 255)));
-    private static readonly SolidColorBrush BrushSelectedBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 30, 30, 38)));
-    private static readonly SolidColorBrush BrushSelectedBorder = Freeze(new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)));
-    private static readonly SolidColorBrush BrushHoverBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 26, 26, 32)));
+    private static readonly SolidColorBrush BrushCardBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 18, 21, 31)));
+    private static readonly SolidColorBrush BrushCardBorder = Freeze(new SolidColorBrush(Color.FromArgb(34, 255, 255, 255)));
+    private static readonly SolidColorBrush BrushSelectedBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 27, 32, 50)));
+    private static readonly SolidColorBrush BrushSelectedBorder = Freeze(new SolidColorBrush(Color.FromArgb(255, 255, 142, 199)));
+    private static readonly SolidColorBrush BrushHoverBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 24, 28, 42)));
     private static readonly SolidColorBrush BrushWhite = Freeze(new SolidColorBrush(VNotch.Services.UiPalette.PrimaryColor));
-    private static readonly SolidColorBrush BrushSubtle = Freeze(new SolidColorBrush(Color.FromArgb(120, 255, 255, 255)));
-    private static readonly SolidColorBrush BrushFlagBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 38, 38, 46)));
+    private static readonly SolidColorBrush BrushSubtle = Freeze(new SolidColorBrush(Color.FromArgb(145, 201, 208, 223)));
+    private static readonly SolidColorBrush BrushFlagBg = Freeze(new SolidColorBrush(Color.FromArgb(255, 32, 37, 54)));
+    private static readonly SolidColorBrush BrushCheckTint = Freeze(new SolidColorBrush(Color.FromRgb(255, 158, 201)));
 
     private static SolidColorBrush Freeze(SolidColorBrush b) { b.Freeze(); return b; }
 
@@ -233,7 +234,7 @@ public class LanguagePage : UserControl, ISetupAnimatedPage
             Text = "✓",
             FontSize = 15,
             FontWeight = FontWeights.Bold,
-            Foreground = BrushWhite,
+            Foreground = BrushCheckTint,
             FontFamily = SFProBold,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right,

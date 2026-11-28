@@ -1423,7 +1423,7 @@
                                             <StackPanel>
                                                 <CheckBox x:Name="StayBehindWindowsCheck" Content="Stay behind other windows"/>
                                                 <TextBlock x:Name="StayBehindWindowsHint"
-                                                           Text="Keep V-Notch on the desktop so maximized apps and browser tab controls are never covered."
+                                                           Text="Keep Pinn-Notch on the desktop so maximized apps and browser tab controls are never covered."
                                                            Style="{StaticResource SettingHintText}"
                                                            Margin="0,4,0,0"
                                                            TextWrapping="Wrap"/>
@@ -1820,7 +1820,7 @@
                                         <Border Style="{StaticResource SettingRowBorder}" Margin="0,0,0,4">
                                             <StackPanel>
                                                 <TextBlock x:Name="LanguageLabel" Text="Language" Style="{StaticResource SettingTitleText}"/>
-                                                <TextBlock x:Name="LanguageHint" Text="Choose the display language for V-Notch."
+                                                <TextBlock x:Name="LanguageHint" Text="Choose the display language for Pinn-Notch."
                                                            Style="{StaticResource SettingHintText}"
                                                            Margin="0,4,0,8"/>
                                                 <ComboBox x:Name="LanguageCombo" SelectionChanged="LanguageCombo_SelectionChanged"/>
@@ -2804,7 +2804,7 @@
                                                                    Foreground="#FF9F0A"/>
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock x:Name="GpuPreferenceHint" Text="Select which GPU Windows should use to render V-Notch."
+                                                <TextBlock x:Name="GpuPreferenceHint" Text="Select which GPU Windows should use to render Pinn-Notch."
                                                            Style="{StaticResource SettingHintText}"
                                                            Margin="0,4,0,4"/>
                                                 <TextBlock x:Name="GpuPreferenceRestartNote"
@@ -2823,7 +2823,7 @@
                                         <Border Style="{StaticResource SettingRowBorder}">
                                             <StackPanel>
                                                 <TextBlock x:Name="ProcessPriorityLabel" Text="Process Priority" Style="{StaticResource SettingTitleText}"/>
-                                                <TextBlock x:Name="ProcessPriorityHint" Text="Adjust the priority of V-Notch in Windows to ensure smooth animations under heavy system load."
+                                                <TextBlock x:Name="ProcessPriorityHint" Text="Adjust the priority of Pinn-Notch in Windows to ensure smooth animations under heavy system load."
                                                            Style="{StaticResource SettingHintText}"
                                                            Margin="0,4,0,8"/>
                                                 <ComboBox x:Name="ProcessPriorityCombo" Width="200" HorizontalAlignment="Left" SelectionChanged="ProcessPriorityCombo_SelectionChanged">
@@ -3223,7 +3223,7 @@
                                                               Checked="AutoCheckUpdatesCheck_Changed"
                                                               Unchecked="AutoCheckUpdatesCheck_Changed"/>
                                                     <TextBlock x:Name="AutoCheckUpdatesHint"
-                                                               Text="Check GitHub Releases periodically in the background for new V-Notch versions."
+                                                               Text="Check GitHub Releases periodically in the background for new Pinn-Notch versions."
                                                                Style="{StaticResource SettingHintText}"
                                                                Margin="0,4,0,0"
                                                                TextWrapping="Wrap"/>
@@ -3449,7 +3449,7 @@
 
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
                                         <TextBlock x:Name="Cpp26PromptTitle" Text="Moving to C++26" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource SettingsTextBrush}"/>
-                                        <TextBlock x:Name="Cpp26PromptMessage" Text="V-Notch will move to C++26 in a future update. Read the announcement and details on GitHub Discussions."
+                                        <TextBlock x:Name="Cpp26PromptMessage" Text="Pinn-Notch will move to C++26 in a future update. Read the announcement and details on GitHub Discussions."
                                                    FontSize="11.5" FontWeight="Bold" Foreground="#D0A8B3C3" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                     </StackPanel>
 
@@ -3506,7 +3506,7 @@
 
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
                                     <TextBlock x:Name="RestartPromptTitle" Text="Restart required" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource SettingsTextBrush}"/>
-                                    <TextBlock x:Name="RestartPromptMessage" Text="Some settings require restarting V-Notch to take full effect. Restart now?"
+                                    <TextBlock x:Name="RestartPromptMessage" Text="Some settings require restarting Pinn-Notch to take full effect. Restart now?"
                                                FontSize="11.5" FontWeight="Bold" Foreground="#D0A8B3C3" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 </StackPanel>
 

@@ -1,35 +1,45 @@
 using System.ComponentModel;
 using System.IO;
-using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 namespace VNotch.Services;
 
-public static partial class StartupManager
+public static class StartupManager
 {
-    [LibraryImport("VNotch.Native.dll")]
-    private static partial int vn_startup_is_enabled(out byte outEnabled);
-
-    [LibraryImport("VNotch.Native.dll")]
-    private static partial int vn_startup_set_enabled(
-        byte enable, ReadOnlySpan<ushort> exePath, int exePathLen, out int outWin32Error);
+    private const string RunRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    internal const string RunValueName = "Pinn-Notch";
 
     public static bool IsAutoStartEnabled()
     {
-        return vn_startup_is_enabled(out byte enabled) == 0 && enabled != 0;
+        try
+        {
+            using var runKey = Registry.CurrentUser.OpenSubKey(RunRegistryPath, writable: false);
+            return runKey?.GetValue(RunValueName) is string value && !string.IsNullOrWhiteSpace(value);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public static void SetAutoStart(bool enable)
     {
         try
         {
-            string exePath = enable
-                ? (Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "V-Notch.exe"))
-                : string.Empty;
-            ReadOnlySpan<ushort> pathSpan = MemoryMarshal.Cast<char, ushort>(exePath.AsSpan());
-            if (vn_startup_set_enabled(enable ? (byte)1 : (byte)0, pathSpan, pathSpan.Length, out int win32Err) == 0 &&
-                win32Err != 0 && win32Err != 2)
+            using var runKey = Registry.CurrentUser.CreateSubKey(RunRegistryPath);
+            if (runKey == null)
             {
-                throw new Win32Exception(win32Err);
+                throw new Win32Exception(5, "Unable to open Windows startup registry key.");
+            }
+
+            if (enable)
+            {
+                string exePath = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "Pinn-Notch.exe");
+                runKey.SetValue(RunValueName, $"\"{exePath}\"");
+            }
+            else
+            {
+                runKey.DeleteValue(RunValueName, throwOnMissingValue: false);
             }
         }
         catch (Exception ex)

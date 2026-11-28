@@ -45,8 +45,8 @@ public sealed class CrashReporterTests : IDisposable
             context: "Testing error scenario",
             isTerminating: true);
 
-        Assert.Contains("V-NOTCH CRASH REPORT", report);
-        Assert.Contains("Application   : V-Notch", report);
+        Assert.Contains("PINN-NOTCH CRASH REPORT", report);
+        Assert.Contains("Application   : Pinn-Notch", report);
         Assert.Contains("Process       : PID", report);
         Assert.Contains("OS            :", report);
         Assert.Contains(".NET Runtime  :", report);

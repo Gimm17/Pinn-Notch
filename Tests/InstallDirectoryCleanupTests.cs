@@ -29,7 +29,7 @@ public sealed class InstallDirectoryCleanupTests
         string parent = Directory.CreateTempSubdirectory("vnotch-cleanup-").FullName;
         string directory = Path.Combine(parent, "V-Notch & %COMSPEC% ^ ! ' Unicode_ế");
         Directory.CreateDirectory(directory);
-        string marker = Path.Combine(directory, "V-Notch.exe");
+        string marker = Path.Combine(directory, "Pinn-Notch.exe");
         File.WriteAllText(marker, "test marker; never executed");
         try
         {
@@ -56,7 +56,7 @@ public sealed class InstallDirectoryCleanupTests
         string parent = Directory.CreateTempSubdirectory("vnotch-cleanup-integration-").FullName;
         string directory = Path.Combine(parent, "V-Notch & %literal% ^ ! ' ế");
         Directory.CreateDirectory(directory);
-        string marker = Path.Combine(directory, "V-Notch.exe");
+        string marker = Path.Combine(directory, "Pinn-Notch.exe");
         string sentinel = Path.Combine(parent, "keep.txt");
         File.WriteAllText(marker, "test marker; never executed");
         File.WriteAllText(sentinel, "must survive cleanup");

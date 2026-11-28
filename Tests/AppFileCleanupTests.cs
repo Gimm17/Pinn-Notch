@@ -16,45 +16,44 @@ public sealed class AppFileCleanupTests : IDisposable
     public void ProductionPolicies_DeleteKnownStaleArtifacts_PreserveUserDataAndUnknownFiles()
     {
         string roaming = Path.Combine(_root, "roaming"), local = Path.Combine(_root, "local"), temp = Path.Combine(_root, "temp");
-        string model = Path.Combine(local, "VNotch", "translation-models", TranslationModelCatalog.All[0].Id);
-        string canonicalModel = Path.Combine(local, "V-Notch", "translation-models", TranslationModelCatalog.All[0].Id);
+        string canonicalModel = Path.Combine(local, "Pinn-Notch", "translation-models", TranslationModelCatalog.All[0].Id);
+        string legacyVNotchModel = Path.Combine(local, "V-Notch", "translation-models", TranslationModelCatalog.All[0].Id);
         string asset = TranslationModelCatalog.All[0].Assets[0].Name;
         string[] junk =
         [
-            Create(Path.Combine(temp, "V-Notch", Guid.NewGuid().ToString("N"), "installer.exe")),
-            Create(Path.Combine(local, "V-Notch", "SpotifyWebView2", Guid.NewGuid().ToString("N"), "Default", "Cache", "data")),
-            Create(Path.Combine(local, "V-Notch", "Clipboard", "staging", Guid.NewGuid().ToString("N"), "scratch.bin")),
-            Create(Path.Combine(local, "V-Notch", "Clipboard", "exports", "public", Guid.NewGuid().ToString("N"), "copy.bin")),
-            Create(Path.Combine(roaming, "V-Notch", $"settings.json.{Guid.NewGuid():N}.tmp")),
-            Create(Path.Combine(roaming, "V-Notch", $"spotlight-usage.json.{Guid.NewGuid():N}.tmp")),
-            Create(Path.Combine(roaming, "V-Notch", "spotlight-usage.preferences.json.tmp")),
-            Create(Path.Combine(local, "VNotch", "spotlight-chats.enc.tmp")),
-            Create(Path.Combine(local, "V-Notch", "spotlight-chats.enc.tmp")),
-            Create(Path.Combine(model, asset + ".install.part")),
+            Create(Path.Combine(temp, "Pinn-Notch", Guid.NewGuid().ToString("N"), "installer.exe")),
+            Create(Path.Combine(local, "Pinn-Notch", "SpotifyWebView2", Guid.NewGuid().ToString("N"), "Default", "Cache", "data")),
+            Create(Path.Combine(local, "Pinn-Notch", "Clipboard", "staging", Guid.NewGuid().ToString("N"), "scratch.bin")),
+            Create(Path.Combine(local, "Pinn-Notch", "Clipboard", "exports", "public", Guid.NewGuid().ToString("N"), "copy.bin")),
+            Create(Path.Combine(roaming, "Pinn-Notch", $"settings.json.{Guid.NewGuid():N}.tmp")),
+            Create(Path.Combine(roaming, "Pinn-Notch", $"spotlight-usage.json.{Guid.NewGuid():N}.tmp")),
+            Create(Path.Combine(roaming, "Pinn-Notch", "spotlight-usage.preferences.json.tmp")),
+            Create(Path.Combine(local, "Pinn-Notch", "spotlight-chats.enc.tmp")),
             Create(Path.Combine(canonicalModel, asset + ".install.part")),
         ];
         string[] preserved =
         [
             Create(Path.Combine(temp, "other-app", "data.tmp")),
-            Create(Path.Combine(temp, "V-Notch", "user-folder", "important.txt")),
-            Create(Path.Combine(roaming, "V-Notch", "settings.json")),
-            Create(Path.Combine(roaming, "V-Notch", "settings.bak-20261009.json")),
-            Create(Path.Combine(roaming, "V-Notch", "settings.json.tmp")),
-            Create(Path.Combine(roaming, "V-Notch", "settings.json.unknown.tmp")),
-            Create(Path.Combine(roaming, "V-Notch", "spotlight-usage.json")),
-            Create(Path.Combine(roaming, "V-Notch", "Locales", "custom.json")),
-            Create(Path.Combine(local, "V-Notch", "Clipboard", "items", "saved.bin")),
-            Create(Path.Combine(local, "V-Notch", "Clipboard", "personal", "saved.enc")),
-            Create(Path.Combine(local, "V-Notch", "Clipboard", "staging", Guid.NewGuid().ToString("N") + ".previous", "recovery.bin")),
-            Create(Path.Combine(local, "VNotch", "spotlight-chats.enc")),
-            Create(Path.Combine(local, "V-Notch", "spotlight-chats.enc")),
-            Create(Path.Combine(local, "V-Notch", "spotlight-chats.enc.recovery.corrupt")),
-            Create(Path.Combine(local, "V-Notch", "legacy-migration-conflicts", "spotlight-chats.enc")),
-            Create(Path.Combine(model, asset)),
-            Create(Path.Combine(model, asset + ".part")),
-            Create(Path.Combine(model, "verified.txt")),
+            Create(Path.Combine(temp, "V-Notch", Guid.NewGuid().ToString("N"), "vnotch-installer.exe")),
+            Create(Path.Combine(roaming, "V-Notch", $"settings.json.{Guid.NewGuid():N}.tmp")),
+            Create(Path.Combine(local, "V-Notch", "spotlight-chats.enc.tmp")),
+            Create(Path.Combine(legacyVNotchModel, asset + ".install.part")),
+            Create(Path.Combine(temp, "Pinn-Notch", "user-folder", "important.txt")),
+            Create(Path.Combine(roaming, "Pinn-Notch", "settings.json")),
+            Create(Path.Combine(roaming, "Pinn-Notch", "settings.bak-20261009.json")),
+            Create(Path.Combine(roaming, "Pinn-Notch", "settings.json.tmp")),
+            Create(Path.Combine(roaming, "Pinn-Notch", "settings.json.unknown.tmp")),
+            Create(Path.Combine(roaming, "Pinn-Notch", "spotlight-usage.json")),
+            Create(Path.Combine(roaming, "Pinn-Notch", "Locales", "custom.json")),
+            Create(Path.Combine(local, "Pinn-Notch", "Clipboard", "items", "saved.bin")),
+            Create(Path.Combine(local, "Pinn-Notch", "Clipboard", "personal", "saved.enc")),
+            Create(Path.Combine(local, "Pinn-Notch", "Clipboard", "staging", Guid.NewGuid().ToString("N") + ".previous", "recovery.bin")),
+            Create(Path.Combine(local, "Pinn-Notch", "spotlight-chats.enc")),
+            Create(Path.Combine(local, "Pinn-Notch", "spotlight-chats.enc.recovery.corrupt")),
+            Create(Path.Combine(local, "Pinn-Notch", "legacy-migration-conflicts", "spotlight-chats.enc")),
             Create(Path.Combine(canonicalModel, asset)),
             Create(Path.Combine(canonicalModel, asset + ".part")),
+            Create(Path.Combine(canonicalModel, "verified.txt")),
         ];
         AgeTree(_root, _now.AddDays(-10));
 

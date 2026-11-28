@@ -129,7 +129,7 @@ $modeColor = if ($SelfContained) { "Magenta" } else { "Green" }
 Write-Host ""
 Write-Host "  $gTopLeft$lineRule" -ForegroundColor DarkCyan
 Write-Host "  $gVert  " -ForegroundColor DarkCyan -NoNewline
-Write-Host "$gDiamond V-NOTCH INSTALLER BUILDER " -ForegroundColor Cyan -NoNewline
+Write-Host "$gDiamond PINN-NOTCH INSTALLER BUILDER " -ForegroundColor Cyan -NoNewline
 Write-Host "v$ReleaseVersion" -ForegroundColor DarkGray -NoNewline
 Write-Host "  $gVert  " -ForegroundColor DarkGray -NoNewline
 Write-Host $modeText -ForegroundColor $modeColor
@@ -151,7 +151,7 @@ if (Test-Path $publishDir) {
 
 # Step 2: Publish to release folder. `dotnet publish` already builds the app.
 Write-TreeSpacer
-Write-TreeStep "2/4" "Publish V-Notch & Uninstaller"
+Write-TreeStep "2/4" "Publish Pinn-Notch & Uninstaller"
 $pubSw = [System.Diagnostics.Stopwatch]::StartNew()
 if ($SelfContained) {
     # Self-contained: bundles the .NET runtime, runs without installing .NET 8.

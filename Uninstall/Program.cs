@@ -21,10 +21,6 @@ internal static class Program
         @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string AppRegistryPath = @"Software\Pinn-Notch";
 
-    // Old Inno Setup install (kept for users upgrading from legacy builds).
-    private const string LegacyInnoUninstallKey =
-        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{B2567AF4-8BAE-46D2-B83E-56539C82F888}_is1";
-
     [STAThread]
     private static int Main(string[] args)
     {
@@ -197,8 +193,6 @@ internal static class Program
         DeleteSubKeyTree(Registry.CurrentUser, UninstallRegistryPath);
         DeleteSubKeyTree(Registry.LocalMachine, UninstallRegistryPath);
         DeleteSubKeyTree(Registry.CurrentUser, AppRegistryPath);
-        DeleteSubKeyTree(Registry.CurrentUser, LegacyInnoUninstallKey);
-        DeleteSubKeyTree(Registry.LocalMachine, LegacyInnoUninstallKey);
     }
 
     private static void DeleteSubKeyTree(RegistryKey root, string path)
@@ -244,13 +238,8 @@ internal static class Program
             AppName);
         DeleteDirectoryIfExists(localAppDataFolder);
 
-        // Builds before the app-data migration stored chats/models under this name.
-        DeleteDirectoryIfExists(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VNotch"));
-
         // Leftover update installer in the temp folder.
         DeleteFileIfExists(Path.Combine(Path.GetTempPath(), "Pinn-Notch-Setup.exe"));
-        DeleteFileIfExists(Path.Combine(Path.GetTempPath(), "V-Notch-Setup.exe"));
     }
 
     private static void ScheduleInstallDirRemoval(string installDirectory)

@@ -11,7 +11,7 @@ namespace vnotch::services {
 class StartupManager final {
 public:
     static constexpr const wchar_t* kRegistryKeyPath = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run";
-    static constexpr const wchar_t* kAppName = L"V-Notch";
+    static constexpr const wchar_t* kAppName = L"Pinn-Notch";
 
     static bool IsAutoStartEnabled() noexcept {
         HKEY hkey = nullptr;

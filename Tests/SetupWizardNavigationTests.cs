@@ -18,7 +18,7 @@ public sealed class SetupWizardNavigationTests
     {
         LiquidGlassSpotlightTests.CreateApplicationResources();
         string directory = System.IO.Directory.CreateTempSubdirectory("vnotch-update-navigation-").FullName;
-        if (installed) System.IO.File.WriteAllText(System.IO.Path.Combine(directory, "V-Notch.exe"), "fixture executable");
+        if (installed) System.IO.File.WriteAllText(System.IO.Path.Combine(directory, "Pinn-Notch.exe"), "fixture executable");
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         SetupInstallOptions? captured = null;
         var window = new SetupWindow("fixture source", "vi", true, (options, _) =>

@@ -198,8 +198,7 @@ public partial class SetupWindow : Window
         // In-app updates already have an install path, language and startup
         // preference. A missing installation still receives the full setup.
         if (_updateRequested &&
-            (File.Exists(IOPath.Combine(_directoryPage.InstallPath, "Pinn-Notch.exe")) ||
-             File.Exists(IOPath.Combine(_directoryPage.InstallPath, "V-Notch.exe"))) &&
+            File.Exists(IOPath.Combine(_directoryPage.InstallPath, "Pinn-Notch.exe")) &&
             ValidateInstallDirectory())
         {
             _currentPageIndex = _pageFactories.Length - 2;
@@ -237,7 +236,7 @@ public partial class SetupWindow : Window
 
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        MainBorder.CornerRadius = new CornerRadius(ActualWidth < 580 ? 18 : 24);
+        MainBorder.CornerRadius = new CornerRadius(ActualWidth < 620 ? 18 : 22);
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)
@@ -919,28 +918,45 @@ public partial class SetupWindow : Window
         SetNavigationEnabled(true);
     }
 
+    private static readonly SolidColorBrush StepActiveRowBg = FreezeStepBrush(Color.FromRgb(28, 33, 50));
+    private static readonly SolidColorBrush StepActiveRowBorder = FreezeStepBrush(Color.FromArgb(56, 255, 142, 199));
+    private static readonly SolidColorBrush StepActiveTextBrush = FreezeStepBrush(Color.FromRgb(255, 255, 255));
+    private static readonly SolidColorBrush StepCompletedTextBrush = FreezeStepBrush(Color.FromRgb(184, 192, 212));
+    private static readonly SolidColorBrush StepPendingTextBrush = FreezeStepBrush(Color.FromRgb(109, 117, 136));
+
+    private static SolidColorBrush FreezeStepBrush(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
     private void UpdateStepIndicators(int currentStep)
     {
+        var rows = new[] { Step1Row, Step2Row, Step3Row, Step4Row, Step5Row, Step6Row, Step7Row, Step8Row };
         var steps = new[] { Step1Text, Step2Text, Step3Text, Step4Text, Step5Text, Step6Text, Step7Text, Step8Text };
 
         for (int i = 0; i < steps.Length; i++)
         {
             if (i == currentStep)
             {
-                steps[i].Foreground = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromRgb(220, 220, 220));
+                rows[i].Background = StepActiveRowBg;
+                rows[i].BorderBrush = StepActiveRowBorder;
+                steps[i].Foreground = StepActiveTextBrush;
                 steps[i].FontWeight = FontWeights.Bold;
             }
             else if (i < currentStep)
             {
-                steps[i].Foreground = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(153, 255, 255, 255));
+                rows[i].Background = Brushes.Transparent;
+                rows[i].BorderBrush = Brushes.Transparent;
+                steps[i].Foreground = StepCompletedTextBrush;
                 steps[i].FontWeight = FontWeights.Bold;
             }
             else
             {
-                steps[i].Foreground = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromArgb(136, 255, 255, 255));
+                rows[i].Background = Brushes.Transparent;
+                rows[i].BorderBrush = Brushes.Transparent;
+                steps[i].Foreground = StepPendingTextBrush;
                 steps[i].FontWeight = FontWeights.Bold;
             }
         }
@@ -1253,8 +1269,8 @@ public class IntroductionPage : UserControl, ISetupAnimatedPage
 
         return new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(255, 18, 18, 22)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(34, 255, 255, 255)),
+            Background = new SolidColorBrush(Color.FromArgb(255, 18, 21, 31)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(32, 255, 255, 255)),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(14),
             Padding = new Thickness(16, 14, 16, 14),
@@ -1310,10 +1326,10 @@ public class DirectoryPage : UserControl, ISetupAnimatedPage
 
         _container = new Border
         {
-            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 26, 26, 26)),
-            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 60, 60, 60)),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 18, 21, 31)),
+            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(34, 255, 255, 255)),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(12),
             Padding = new Thickness(12, 10, 12, 10)
         };
 
@@ -1357,7 +1373,7 @@ public class DirectoryPage : UserControl, ISetupAnimatedPage
             FontSize = 13,
             FontWeight = FontWeights.Bold,
             FontFamily = SetupFonts.SFProDisplayFont,
-            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 10, 122, 255)),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 43, 127, 255)),
             Foreground = VNotch.Services.UiPalette.PrimaryBrush,
             BorderThickness = new Thickness(0),
             Cursor = Cursors.Hand
@@ -1612,8 +1628,8 @@ public class CancelSetupPage : UserControl, ISetupAnimatedPage
 
         return new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(255, 18, 18, 22)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(34, 255, 255, 255)),
+            Background = new SolidColorBrush(Color.FromArgb(255, 18, 21, 31)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(32, 255, 255, 255)),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(14),
             Padding = new Thickness(16, 14, 16, 14),
@@ -1671,14 +1687,29 @@ public class InstallProgressPage : UserControl, ISetupAnimatedPage
         {
             Height = 8,
             IsIndeterminate = true,
-            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 26, 26, 26)),
-            Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 48, 209, 88)),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 22, 25, 37)),
+            Foreground = CreateProgressAccentBrush(),
             BorderThickness = new Thickness(0)
         };
         Grid.SetRow(_progressBar, 2);
         grid.Children.Add(_progressBar);
 
         Content = grid;
+    }
+
+    private static Brush CreateProgressAccentBrush()
+    {
+        var brush = new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new(Color.FromRgb(255, 126, 179), 0.0),
+                new(Color.FromRgb(138, 124, 255), 0.5),
+                new(Color.FromRgb(88, 196, 255), 1.0)
+            },
+            new Point(0, 0),
+            new Point(1, 0));
+        brush.Freeze();
+        return brush;
     }
 
     public void RefreshLocalization()
@@ -1697,7 +1728,7 @@ public class InstallProgressPage : UserControl, ISetupAnimatedPage
         _status.Text = status;
         _progressBar.IsIndeterminate = true;
         _progressBar.Value = 0;
-        _progressBar.Foreground = new SolidColorBrush(Color.FromArgb(255, 48, 209, 88));
+        _progressBar.Foreground = CreateProgressAccentBrush();
     }
 
     public void SetProgress(int current, int total, string status)
@@ -1707,7 +1738,7 @@ public class InstallProgressPage : UserControl, ISetupAnimatedPage
         _progressBar.Minimum = 0;
         _progressBar.Maximum = Math.Max(1, total);
         _progressBar.Value = Math.Min(Math.Max(0, current), _progressBar.Maximum);
-        _progressBar.Foreground = new SolidColorBrush(Color.FromArgb(255, 48, 209, 88));
+        _progressBar.Foreground = CreateProgressAccentBrush();
     }
 
     public void ShowFailure(string errorMessage)

@@ -547,9 +547,9 @@ public sealed partial class PerformanceDiagnosticService
             alert = true;
             var level = m.ProcCpu > 50.0 ? PerformanceHealthLevel.Critical : PerformanceHealthLevel.Warning;
             _currentHealthLevel = level;
-            _currentHealthSummary = $"High V-Notch CPU: {m.ProcCpu:0.1}%";
+            _currentHealthSummary = $"High Pinn-Notch CPU: {m.ProcCpu:0.1}%";
             AddLog(level, "BOTTLENECK-CPU",
-                $"High CPU usage by V-Notch ({m.ProcCpu:0.1}% across {m.ThreadCount} threads). Cause: Active liquid glass refraction, shader convolution, or rapid polling loops.");
+                $"High CPU usage by Pinn-Notch ({m.ProcCpu:0.1}% across {m.ThreadCount} threads). Cause: Active liquid glass refraction, shader convolution, or rapid polling loops.");
         }
 
         if (m.GlobalCpu > 92.0 && (now - _lastGlobalCpuAlert).TotalSeconds > 4.0)

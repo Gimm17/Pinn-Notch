@@ -24,6 +24,44 @@ public class PinnNotchFeaturesTests
     }
 
     [Fact]
+    public void StartupManager_UsesPinnNotchRegistryKey()
+    {
+        Assert.Equal("Pinn-Notch", StartupManager.RunValueName);
+    }
+
+    [Fact]
+    public void PackageManifest_UsesPinnNotchIdentityWithoutLegacyBranding()
+    {
+        string repoRoot = LocateRepoRoot();
+        string manifest = File.ReadAllText(Path.Combine(repoRoot, "Package.appxmanifest"));
+        Assert.Contains("Gimm17.Pinn-Notch", manifest);
+        Assert.Contains("Pinn-Notch.exe", manifest);
+        Assert.DoesNotContain("w0otdev", manifest, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("V-Notch", manifest, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void SetupWindowXaml_ContainsNoLegacyVNotchBranding()
+    {
+        string repoRoot = LocateRepoRoot();
+        string xaml = File.ReadAllText(Path.Combine(repoRoot, "Windows", "SetupWindow.xaml"));
+        Assert.Contains("Pinn-Notch", xaml);
+        Assert.DoesNotContain("V-Notch", xaml, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string LocateRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "V-Notch.csproj")))
+                return dir.FullName;
+            dir = dir.Parent;
+        }
+        throw new DirectoryNotFoundException("Could not locate repository root containing V-Notch.csproj.");
+    }
+
+    [Fact]
     public void NotchSettings_PinnDefaultsAreSet()
     {
         var settings = new NotchSettings();

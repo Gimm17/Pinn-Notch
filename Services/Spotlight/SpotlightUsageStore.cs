@@ -50,7 +50,7 @@ internal sealed partial class SpotlightUsageStore
     public SpotlightUsageStore()
         : this(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "V-Notch", "spotlight-usage.json"),
+                AppPaths.DirectoryName, "spotlight-usage.json"),
             () => DateTime.UtcNow)
     {
     }

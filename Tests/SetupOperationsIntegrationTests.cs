@@ -18,11 +18,11 @@ public sealed class SetupOperationsIntegrationTests
         string source = Directory.CreateDirectory(Path.Combine(fixture.Root, "source")).FullName;
         string install = Path.Combine(fixture.Root, "installed");
         Directory.CreateDirectory(Path.Combine(source, "Assets"));
-        File.WriteAllText(Path.Combine(source, "V-Notch.exe"), "fixture executable");
+        File.WriteAllText(Path.Combine(source, "Pinn-Notch.exe"), "fixture executable");
         File.WriteAllText(Path.Combine(source, "Assets", "fixture.txt"), "fixture asset");
         var calls = new List<string>();
         var progress = new List<SetupProgressInfo>();
-        string installedExe = Path.Combine(install, "V-Notch.exe");
+        string installedExe = Path.Combine(install, "Pinn-Notch.exe");
         var callbacks = new SetupInstallCallbacks(
             () => { calls.Add("stop"); return Task.CompletedTask; },
             (exe, folder) => { Assert.Equal(installedExe, exe); Assert.Equal(install, folder); Assert.True(File.Exists(exe)); calls.Add("shortcuts"); },
@@ -111,7 +111,7 @@ public sealed class SetupOperationsIntegrationTests
     {
         using var fixture = new Fixture();
         string registryRoot = @"Software\VNotch.Tests\" + Guid.NewGuid().ToString("N");
-        string executable = Path.Combine(fixture.Root, "V-Notch.exe");
+        string executable = Path.Combine(fixture.Root, "Pinn-Notch.exe");
         string uninstaller = Path.Combine(fixture.Root, "uninstall.exe");
         if (dedicated) File.WriteAllText(uninstaller, "fixture");
         try
@@ -119,8 +119,8 @@ public sealed class SetupOperationsIntegrationTests
             SetupOperations.RegisterUninstall(executable, fixture.Root,
                 path => Registry.CurrentUser.CreateSubKey(registryRoot + (path.Contains(@"\Uninstall\", StringComparison.Ordinal) ? @"\uninstall" : @"\app")));
             using var key = Registry.CurrentUser.OpenSubKey(registryRoot + @"\uninstall");
-            Assert.Equal("V-Notch", key!.GetValue("DisplayName"));
-            Assert.Equal("w0otdev", key.GetValue("Publisher"));
+            Assert.Equal("Pinn-Notch", key!.GetValue("DisplayName"));
+            Assert.Equal("Gimm17", key.GetValue("Publisher"));
             Assert.Equal(fixture.Root, key.GetValue("InstallLocation"));
             Assert.Equal(executable, key.GetValue("DisplayIcon"));
             Assert.Equal(dedicated ? $"\"{uninstaller}\"" : $"\"{executable}\" --uninstall", key.GetValue("UninstallString"));
@@ -128,9 +128,9 @@ public sealed class SetupOperationsIntegrationTests
             using var app = Registry.CurrentUser.OpenSubKey(registryRoot + @"\app");
             Assert.Equal(fixture.Root, app!.GetValue("InstallDir"));
             SetupOperations.ConfigureStartup(executable, true, () => Registry.CurrentUser.CreateSubKey(registryRoot + @"\run"));
-            using (var run = Registry.CurrentUser.OpenSubKey(registryRoot + @"\run")) Assert.Equal($"\"{executable}\"", run!.GetValue("V-Notch"));
+            using (var run = Registry.CurrentUser.OpenSubKey(registryRoot + @"\run")) Assert.Equal($"\"{executable}\"", run!.GetValue("Pinn-Notch"));
             SetupOperations.ConfigureStartup(executable, false, () => Registry.CurrentUser.CreateSubKey(registryRoot + @"\run"));
-            using (var run = Registry.CurrentUser.OpenSubKey(registryRoot + @"\run")) Assert.Null(run!.GetValue("V-Notch"));
+            using (var run = Registry.CurrentUser.OpenSubKey(registryRoot + @"\run")) Assert.Null(run!.GetValue("Pinn-Notch"));
         }
         finally { Registry.CurrentUser.DeleteSubKeyTree(registryRoot, false); }
     }
@@ -154,7 +154,7 @@ public sealed class SetupOperationsIntegrationTests
             dynamic shortcut = shortcutObject;
             Assert.Equal(target, (string)shortcut.TargetPath);
             Assert.Equal(fixture.Root, (string)shortcut.WorkingDirectory);
-            Assert.Equal("V-Notch", (string)shortcut.Description);
+            Assert.Equal("Pinn-Notch", (string)shortcut.Description);
         }
         finally
         {

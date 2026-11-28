@@ -146,7 +146,7 @@ public sealed partial class SettingsService : ISettingsService, IAsyncDisposable
     private readonly string _mutexName;
 
     private static string CreateMutexName(string settingsPath) =>
-        @"Local\VNotch_Settings_" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+        @"Local\PinnNotch_Settings_" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(settingsPath).ToUpperInvariant())));
 
     public NotchSettings Load()

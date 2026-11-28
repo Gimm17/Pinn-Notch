@@ -30,11 +30,11 @@ public class TermsOfServicePage : UserControl, ISetupAnimatedPage
     private static readonly FontFamily SFProText = SFProBold;
 
     private static readonly SolidColorBrush BrushWhite = Freeze(new SolidColorBrush(VNotch.Services.UiPalette.PrimaryColor));
-    private static readonly SolidColorBrush BrushDimWhite = Freeze(new SolidColorBrush(Color.FromRgb(173, 173, 173)));
+    private static readonly SolidColorBrush BrushDimWhite = Freeze(new SolidColorBrush(Color.FromRgb(185, 192, 208)));
     private static readonly SolidColorBrush BrushMuted = Freeze(new SolidColorBrush(Color.FromRgb(140, 149, 158)));
     private static readonly SolidColorBrush BrushGreen = Freeze(new SolidColorBrush(Color.FromArgb(255, 48, 209, 88)));
-    private static readonly SolidColorBrush BrushContainerBg = Freeze(new SolidColorBrush(Color.FromRgb(8, 8, 8)));
-    private static readonly SolidColorBrush BrushContainerBorder = Freeze(new SolidColorBrush(Color.FromRgb(36, 36, 36)));
+    private static readonly SolidColorBrush BrushContainerBg = Freeze(new SolidColorBrush(Color.FromRgb(18, 21, 31)));
+    private static readonly SolidColorBrush BrushContainerBorder = Freeze(new SolidColorBrush(Color.FromArgb(34, 255, 255, 255)));
 
     private static SolidColorBrush Freeze(SolidColorBrush b) { b.Freeze(); return b; }
 
@@ -342,8 +342,8 @@ public class TermsOfServicePage : UserControl, ISetupAnimatedPage
 
         // 3. Fallback text
         return isVietnamese
-            ? "# Điều Khoản Dịch Vụ — V-Notch\n\nBằng việc cài đặt và sử dụng V-Notch, bạn đồng ý tuân thủ các quy định về bản quyền Apache-2.0, không tái phân phối dưới tên riêng, tôn trọng quyền riêng tư cục bộ và các điều khoản tích hợp bên thứ ba."
-            : "# Terms of Service — V-Notch\n\nBy installing and using V-Notch, you agree to comply with Apache-2.0 licensing, strict prohibition of redistribution under your own name, local-first system permissions, and third-party terms.";
+            ? "# Điều Khoản Dịch Vụ — Pinn-Notch\n\nBằng việc cài đặt và sử dụng Pinn-Notch, bạn đồng ý tuân thủ các quy định về bản quyền Apache-2.0, không tái phân phối dưới tên riêng, tôn trọng quyền riêng tư cục bộ và các điều khoản tích hợp bên thứ ba."
+            : "# Terms of Service — Pinn-Notch\n\nBy installing and using Pinn-Notch, you agree to comply with Apache-2.0 licensing, strict prohibition of redistribution under your own name, local-first system permissions, and third-party terms.";
     }
 
     private void RenderMarkdownToPanel(string markdown)
