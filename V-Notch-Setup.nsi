@@ -3,11 +3,11 @@
 ; AV-friendly: includes version info, visible UI, user-level install
 ; Framework-dependent: checks/installs .NET 8 Desktop Runtime
 
-!define APP_NAME "V-Notch"
-!define APP_PUBLISHER "w0otdev"
-!define APP_EXE "V-Notch.exe"
+!define APP_NAME "Pinn-Notch"
+!define APP_PUBLISHER "Gimm17"
+!define APP_EXE "Pinn-Notch.exe"
 !define APP_BUILD_DIR "release"
-!define APP_URL "https://github.com/w0otdev/V-Notch"
+!define APP_URL "https://github.com/Gimm17/Pinn-Notch"
 
 ; Match the application's net8.0 target. Digest comes from Microsoft's 8.0 release metadata.
 !define DOTNET_VERSION "8.0"
@@ -38,11 +38,11 @@ VIAddVersionKey "LegalCopyright"   "Copyright © 2026 ${APP_PUBLISHER}"
 VIAddVersionKey "FileDescription"  "${APP_NAME} Installer"
 VIAddVersionKey "FileVersion"      "${APP_VERSION_FULL}"
 VIAddVersionKey "ProductVersion"   "${APP_VERSION}"
-VIAddVersionKey "OriginalFilename" "V-Notch-Setup.exe"
-VIAddVersionKey "InternalName"     "V-Notch-Setup"
+VIAddVersionKey "OriginalFilename" "Pinn-Notch-Setup.exe"
+VIAddVersionKey "InternalName"     "Pinn-Notch-Setup"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "installers\V-Notch-Setup.exe"
+OutFile "installers\Pinn-Notch-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma

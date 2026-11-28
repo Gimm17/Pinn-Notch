@@ -59,8 +59,8 @@ public sealed class UpgradeCompatibilityTests : IDisposable
         string source = Directory.CreateDirectory(Path.Combine(_directory, "payload")).FullName;
         string installed = Directory.CreateDirectory(Path.Combine(_directory, "installed")).FullName;
         string path = Path.Combine(_directory, "settings.json");
-        File.WriteAllText(Path.Combine(source, "V-Notch.exe"), "new app payload");
-        File.WriteAllText(Path.Combine(installed, "V-Notch.exe"), "old app payload");
+        File.WriteAllText(Path.Combine(source, "Pinn-Notch.exe"), "new app payload");
+        File.WriteAllText(Path.Combine(installed, "Pinn-Notch.exe"), "old app payload");
         using (var previous = new SettingsService(path))
         {
             previous.Save(new NotchSettings { Language = "vi", Width = 270, EnableSpotlight = false });
@@ -70,7 +70,7 @@ public sealed class UpgradeCompatibilityTests : IDisposable
             new(() => Task.CompletedTask, (_, _) => { }, (_, _) => { }, (_, _) => { },
                 language => SetupOperations.InitializeSettingsFile(path, language)));
 
-        Assert.Equal("new app payload", File.ReadAllText(Path.Combine(installed, "V-Notch.exe")));
+        Assert.Equal("new app payload", File.ReadAllText(Path.Combine(installed, "Pinn-Notch.exe")));
         Assert.Equal(original, File.ReadAllBytes(path));
         using var updated = new SettingsService(path);
         var loaded = updated.Load();
@@ -138,7 +138,7 @@ public sealed class UpgradeCompatibilityTests : IDisposable
     [Fact]
     public void SetupReusesCustomInstallDirectoryAndIgnoresInvalidRegistryPaths()
     {
-        File.WriteAllText(Path.Combine(_directory, "V-Notch.exe"), "test placeholder; never executed");
+        File.WriteAllText(Path.Combine(_directory, "Pinn-Notch.exe"), "test placeholder; never executed");
         var candidates = new[] { "cmd.exe /c untrusted", Path.GetPathRoot(_directory), _directory };
         Assert.Equal(_directory, SetupOperations.SelectInstallDirectory(candidates, "fallback"));
         Assert.Equal("fallback", SetupOperations.SelectInstallDirectory([Path.Combine(_directory, "missing")], "fallback"));

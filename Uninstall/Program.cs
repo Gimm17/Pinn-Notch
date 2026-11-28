@@ -13,13 +13,13 @@ namespace VNotch.Uninstaller;
 
 internal static class Program
 {
-    private const string AppName = "V-Notch";
-    private const string AppExeName = "V-Notch.exe";
+    private const string AppName = "Pinn-Notch";
+    private const string AppExeName = "Pinn-Notch.exe";
     private const string UninstallRegistryPath =
-        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\V-Notch";
+        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Pinn-Notch";
     private const string RunRegistryPath =
         @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string AppRegistryPath = @"Software\V-Notch";
+    private const string AppRegistryPath = @"Software\Pinn-Notch";
 
     // Old Inno Setup install (kept for users upgrading from legacy builds).
     private const string LegacyInnoUninstallKey =
@@ -249,6 +249,7 @@ internal static class Program
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VNotch"));
 
         // Leftover update installer in the temp folder.
+        DeleteFileIfExists(Path.Combine(Path.GetTempPath(), "Pinn-Notch-Setup.exe"));
         DeleteFileIfExists(Path.Combine(Path.GetTempPath(), "V-Notch-Setup.exe"));
     }
 

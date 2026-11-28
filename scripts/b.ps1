@@ -9,6 +9,7 @@ param(
     [switch]$SelfContained,
     [string]$NsisPath = '',
     [switch]$LockedRestore,
+    [switch]$SkipNativeCompile,
     [string]$ReleaseVersion = '',
     [string]$WindowsVersion = '',
     [string]$InformationalVersion = '',
@@ -42,6 +43,10 @@ $repoRoot = Split-Path $scriptDir -Parent
 # Capture the conditional output as an array: a single string splats into
 # individual characters when passed to a native command such as dotnet.
 $restoreArguments = @(if ($LockedRestore) { '-p:RestoreLockedMode=true' })
+$publishExtraArguments = @(
+    if ($LockedRestore) { '-p:RestoreLockedMode=true' }
+    if ($SkipNativeCompile) { '-p:SkipNativeCompile=true' }
+)
 if ($RequireAuthenticode -and -not $CertificateThumbprint) {
     throw 'A trusted certificate thumbprint is required for a public release.'
 }
@@ -150,10 +155,10 @@ Write-TreeStep "2/4" "Publish V-Notch & Uninstaller"
 $pubSw = [System.Diagnostics.Stopwatch]::StartNew()
 if ($SelfContained) {
     # Self-contained: bundles the .NET runtime, runs without installing .NET 8.
-    $pubOut = Invoke-CapturedNative { & dotnet publish .\V-Notch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -nologo -v:q -o $publishDir @restoreArguments @versionArguments }
+    $pubOut = Invoke-CapturedNative { & dotnet publish .\V-Notch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -nologo -v:q -o $publishDir @publishExtraArguments @versionArguments }
 } else {
     # Framework-dependent single file - requires .NET 8 runtime.
-    $pubOut = Invoke-CapturedNative { & dotnet publish .\V-Notch.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -nologo -v:q -o $publishDir @restoreArguments @versionArguments }
+    $pubOut = Invoke-CapturedNative { & dotnet publish .\V-Notch.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -nologo -v:q -o $publishDir @publishExtraArguments @versionArguments }
 }
 if ($LASTEXITCODE -ne 0) {
     foreach ($l in @($pubOut | ForEach-Object { "$_" } | Where-Object { $_.Trim() })) {
@@ -164,7 +169,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-$publishedVersion = (Get-Item "$publishDir\V-Notch.exe").VersionInfo
+$publishedVersion = (Get-Item "$publishDir\Pinn-Notch.exe").VersionInfo
 $exeVersion = $publishedVersion.FileVersion
 if ($exeVersion -ne $installerVersion -or $publishedVersion.ProductVersion -cne $InformationalVersion) {
     throw 'Published application version does not match the installer release identity.'
@@ -172,9 +177,9 @@ if ($exeVersion -ne $installerVersion -or $publishedVersion.ProductVersion -cne 
 if (-not (Test-Path -LiteralPath "$publishDir\VNotch.Native.dll")) {
     throw 'Published VNotch.Native.dll is missing from the release output directory.'
 }
-$appExeHash = (Get-FileHash -Algorithm SHA256 "$publishDir\V-Notch.exe").Hash.ToLowerInvariant()
-Set-Content -Path "$publishDir\V-Notch.exe.sha256" -Value "$appExeHash  V-Notch.exe" -NoNewline
-Write-TreeItem ("Published V-Notch.exe & VNotch.Native.dll (v$exeVersion) in {0:N1}s." -f $pubSw.Elapsed.TotalSeconds) -State "Success"
+$appExeHash = (Get-FileHash -Algorithm SHA256 "$publishDir\Pinn-Notch.exe").Hash.ToLowerInvariant()
+Set-Content -Path "$publishDir\Pinn-Notch.exe.sha256" -Value "$appExeHash  Pinn-Notch.exe" -NoNewline
+Write-TreeItem ("Published Pinn-Notch.exe & VNotch.Native.dll (v$exeVersion) in {0:N1}s." -f $pubSw.Elapsed.TotalSeconds) -State "Success"
 
 # Step 2b: Publish the standalone uninstaller into the same release folder so it
 # ships next to V-Notch.exe and ends up in the install directory.
@@ -189,26 +194,30 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-TreeItem "Published standalone uninstaller (uninstall.exe)." -State "Success"
 
-$modelCheckOut = & ./Tools/Assert-ModelAssets.ps1 -RootDirectory $publishDir *>&1
-Write-TreeItem "Verified bundled ONNX model provenance & license." -State "Success"
+if (Test-Path -LiteralPath (Join-Path $publishDir 'Models')) {
+    $modelCheckOut = & ./Tools/Assert-ModelAssets.ps1 -RootDirectory $publishDir *>&1
+    Write-TreeItem "Verified bundled ONNX model provenance & license." -State "Success"
+} else {
+    Write-TreeItem "No ONNX models bundled in release output (using lightweight WinRT/native crop)." -State "Info"
+}
 
 if ($CertificateThumbprint) {
-    & (Join-Path $scriptDir 'Sign-ReleaseBinary.ps1') -Path "$publishDir\V-Notch.exe", "$publishDir\VNotch.Native.dll", "$publishDir\uninstall.exe" -CertificateThumbprint $CertificateThumbprint
-    $appExeHash = (Get-FileHash -Algorithm SHA256 "$publishDir\V-Notch.exe").Hash.ToLowerInvariant()
-    Set-Content -Path "$publishDir\V-Notch.exe.sha256" -Value "$appExeHash  V-Notch.exe" -NoNewline
-    Write-TreeItem "Signed V-Notch.exe, VNotch.Native.dll and uninstall.exe (thumbprint)." -State "Success"
+    & (Join-Path $scriptDir 'Sign-ReleaseBinary.ps1') -Path "$publishDir\Pinn-Notch.exe", "$publishDir\VNotch.Native.dll", "$publishDir\uninstall.exe" -CertificateThumbprint $CertificateThumbprint
+    $appExeHash = (Get-FileHash -Algorithm SHA256 "$publishDir\Pinn-Notch.exe").Hash.ToLowerInvariant()
+    Set-Content -Path "$publishDir\Pinn-Notch.exe.sha256" -Value "$appExeHash  Pinn-Notch.exe" -NoNewline
+    Write-TreeItem "Signed Pinn-Notch.exe, VNotch.Native.dll and uninstall.exe (thumbprint)." -State "Success"
 }
 
 if ($CertificatePath -and -not $CertificateThumbprint) {
     $signtool = Get-Command signtool.exe -ErrorAction SilentlyContinue
     if (-not $signtool) { Write-TreeItem "signtool.exe not found; cannot sign binaries." -State "Error"; exit 1 }
-    Write-TreeItem "Signing V-Notch.exe, VNotch.Native.dll and uninstall.exe..." -State "Info"
-    & $signtool.Source sign /fd SHA256 /f $CertificatePath /p $CertificatePassword /tr "http://timestamp.digicert.com" /td SHA256 "$publishDir\V-Notch.exe" "$publishDir\VNotch.Native.dll" "$publishDir\uninstall.exe"
+    Write-TreeItem "Signing Pinn-Notch.exe, VNotch.Native.dll and uninstall.exe..." -State "Info"
+    & $signtool.Source sign /fd SHA256 /f $CertificatePath /p $CertificatePassword /tr "http://timestamp.digicert.com" /td SHA256 "$publishDir\Pinn-Notch.exe" "$publishDir\VNotch.Native.dll" "$publishDir\uninstall.exe"
     if ($LASTEXITCODE -ne 0) { Write-TreeItem "Authenticode signing of binaries failed!" -State "Error"; exit 1 }
-    Write-TreeItem "V-Notch.exe, VNotch.Native.dll and uninstall.exe signed successfully." -State "Success"
+    Write-TreeItem "Pinn-Notch.exe, VNotch.Native.dll and uninstall.exe signed successfully." -State "Success"
 
-    $appExeHash = (Get-FileHash -Algorithm SHA256 "$publishDir\V-Notch.exe").Hash.ToLowerInvariant()
-    Set-Content -Path "$publishDir\V-Notch.exe.sha256" -Value "$appExeHash  V-Notch.exe" -NoNewline
+    $appExeHash = (Get-FileHash -Algorithm SHA256 "$publishDir\Pinn-Notch.exe").Hash.ToLowerInvariant()
+    Set-Content -Path "$publishDir\Pinn-Notch.exe.sha256" -Value "$appExeHash  Pinn-Notch.exe" -NoNewline
 }
 
 # Step 3: Build NSIS installer
@@ -248,19 +257,19 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "  $gBotLeft$lineRule`n" -ForegroundColor DarkCyan
     exit 1
 }
-Write-TreeItem "Built installers\V-Notch-Setup.exe." -State "Success"
+Write-TreeItem "Built installers\Pinn-Notch-Setup.exe." -State "Success"
 
 # Step 4: Signing & Checksums
 Write-TreeSpacer
 Write-TreeStep "4/4" "Signatures & SHA-256 Checksums"
 
 if ($CertificateThumbprint) {
-    & (Join-Path $scriptDir 'Sign-ReleaseBinary.ps1') -Path 'installers\V-Notch-Setup.exe' -CertificateThumbprint $CertificateThumbprint
+    & (Join-Path $scriptDir 'Sign-ReleaseBinary.ps1') -Path 'installers\Pinn-Notch-Setup.exe' -CertificateThumbprint $CertificateThumbprint
     Write-TreeItem "Installer Authenticode signature applied (thumbprint)." -State "Success"
 } elseif ($CertificatePath) {
     $signtool = Get-Command signtool.exe -ErrorAction SilentlyContinue
     if (-not $signtool) { Write-TreeItem "signtool.exe not found; cannot sign installer." -State "Error"; exit 1 }
-    & $signtool.Source sign /fd SHA256 /f $CertificatePath /p $CertificatePassword /tr "http://timestamp.digicert.com" /td SHA256 "installers\V-Notch-Setup.exe"
+    & $signtool.Source sign /fd SHA256 /f $CertificatePath /p $CertificatePassword /tr "http://timestamp.digicert.com" /td SHA256 "installers\Pinn-Notch-Setup.exe"
     if ($LASTEXITCODE -ne 0) { Write-TreeItem "Authenticode signing failed!" -State "Error"; exit 1 }
     Write-TreeItem "Installer Authenticode signature applied." -State "Success"
 } else {
@@ -271,7 +280,7 @@ $checksum = $null
 $retryCount = 0
 while ($null -eq $checksum -and $retryCount -lt 10) {
     try {
-        $checksum = (Get-FileHash -Algorithm SHA256 "installers\V-Notch-Setup.exe" -ErrorAction Stop).Hash.ToLowerInvariant()
+        $checksum = (Get-FileHash -Algorithm SHA256 "installers\Pinn-Notch-Setup.exe" -ErrorAction Stop).Hash.ToLowerInvariant()
     } catch {
         $retryCount++
         Start-Sleep -Milliseconds 500
@@ -282,9 +291,9 @@ if ($null -eq $checksum) {
     exit 1
 }
 
-Set-Content -Path "installers\V-Notch-Setup.exe.sha256" -Value "$checksum  V-Notch-Setup.exe" -NoNewline
-$exeShaName = if ($SelfContained) { "V-Notch-SelfContained.exe.sha256" } else { "V-Notch.exe.sha256" }
-Set-Content -Path "installers\$exeShaName" -Value "$appExeHash  V-Notch.exe" -NoNewline
+Set-Content -Path "installers\Pinn-Notch-Setup.exe.sha256" -Value "$checksum  Pinn-Notch-Setup.exe" -NoNewline
+$exeShaName = if ($SelfContained) { "Pinn-Notch-SelfContained.exe.sha256" } else { "Pinn-Notch.exe.sha256" }
+Set-Content -Path "installers\$exeShaName" -Value "$appExeHash  Pinn-Notch.exe" -NoNewline
 Write-TreeItem "SHA-256: $checksum" -State "Success"
 
 $privateKeyCandidates = @(
@@ -300,13 +309,13 @@ if ($foundKey -or $env:VNOTCH_UPDATE_SIGNING_KEY_PEM) {
     try {
         if ($PSVersionTable.PSVersion.Major -ge 7) {
             $signParams = @{
-                InstallerPath = "installers\V-Notch-Setup.exe"
+                InstallerPath = "installers\Pinn-Notch-Setup.exe"
                 Version = $projectVersion
             }
             if ($foundKey) { $signParams["PrivateKeyPath"] = $foundKey }
             & $signScript @signParams | Out-Null
         } elseif ($pwshCmd) {
-            & $pwshCmd.Source -NoProfile -ExecutionPolicy Bypass -Command "& '$signScript' -InstallerPath 'installers\V-Notch-Setup.exe' -Version '$projectVersion' $keyArg" | Out-Null
+            & $pwshCmd.Source -NoProfile -ExecutionPolicy Bypass -Command "& '$signScript' -InstallerPath 'installers\Pinn-Notch-Setup.exe' -Version '$projectVersion' $keyArg" | Out-Null
         } else {
             Write-TreeItem "PowerShell 7 (pwsh) not found; skipping update manifest signing." -State "Warn"
         }
@@ -320,7 +329,7 @@ $totalSw.Stop()
 Write-TreeSpacer
 Write-Host "  $gBotLeft$lineRule" -ForegroundColor DarkCyan
 Write-Host "     $gCheck BUILD COMPLETE " -ForegroundColor Green -NoNewline
-Write-Host ("v$exeVersion -> installers\V-Notch-Setup.exe ({0:N1}s)" -f $totalSw.Elapsed.TotalSeconds) -ForegroundColor Gray
+Write-Host ("v$exeVersion -> installers\Pinn-Notch-Setup.exe ({0:N1}s)" -f $totalSw.Elapsed.TotalSeconds) -ForegroundColor Gray
 Write-Host ""
 
 } finally {

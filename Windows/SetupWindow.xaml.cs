@@ -197,7 +197,9 @@ public partial class SetupWindow : Window
 
         // In-app updates already have an install path, language and startup
         // preference. A missing installation still receives the full setup.
-        if (_updateRequested && File.Exists(IOPath.Combine(_directoryPage.InstallPath, "V-Notch.exe")) &&
+        if (_updateRequested &&
+            (File.Exists(IOPath.Combine(_directoryPage.InstallPath, "Pinn-Notch.exe")) ||
+             File.Exists(IOPath.Combine(_directoryPage.InstallPath, "V-Notch.exe"))) &&
             ValidateInstallDirectory())
         {
             _currentPageIndex = _pageFactories.Length - 2;

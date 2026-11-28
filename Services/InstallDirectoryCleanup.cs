@@ -73,8 +73,9 @@ internal static partial class InstallDirectoryCleanup
     {
         var fullPath = ValidateDirectory(directory);
         if (ownerProcessId <= 0) throw new ArgumentOutOfRangeException(nameof(ownerProcessId));
-        if (!File.Exists(Path.Combine(fullPath, "V-Notch.exe")))
-            throw new InvalidOperationException("The installation directory does not contain V-Notch.exe.");
+        if (!File.Exists(Path.Combine(fullPath, "Pinn-Notch.exe")) &&
+            !File.Exists(Path.Combine(fullPath, "V-Notch.exe")))
+            throw new InvalidOperationException("The installation directory does not contain Pinn-Notch.exe.");
 
         var startInfo = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
         {

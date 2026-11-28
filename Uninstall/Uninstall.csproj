@@ -17,15 +17,16 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>
 
-    <Authors>w0otdev</Authors>
-    <Company>V-Notch</Company>
-    <Product>V-Notch Uninstaller</Product>
-    <Copyright>Copyright © 2026 w0otdev</Copyright>
-    <Description>Completely removes V-Notch and all of its data from this computer.</Description>
+    <Authors>Gimm17</Authors>
+    <Company>Pinn-Notch</Company>
+    <Product>Pinn-Notch Uninstaller</Product>
+    <Copyright>Copyright © 2026 Pinn-Notch</Copyright>
+    <Description>Completely removes Pinn-Notch and all of its data from this computer.</Description>
     <ApplicationIcon>..\Services\icons\logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Services\AppPaths.cs" Link="Services\AppPaths.cs" />
     <Compile Include="..\Services\LocalizationService.cs" Link="Services\LocalizationService.cs" />
     <Compile Include="..\Services\InstallDirectoryCleanup.cs" Link="Services\InstallDirectoryCleanup.cs" />
   </ItemGroup>
